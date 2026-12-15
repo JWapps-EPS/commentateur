@@ -49,7 +49,7 @@ Astuce : ajoutez la page à l'écran d'accueil de la tablette pour l'ouvrir comm
 
 | Variable | Rôle |
 |---|---|
-| `ALBERT_TEXT_MODEL` | Imposer un modèle de texte précis. Par défaut, le premier modèle de texte proposé par Albert, avec repli automatique s'il est saturé. |
+| `ALBERT_TEXT_MODEL` | Imposer un modèle de texte précis. Par défaut : Gemma, puis Ministral, puis gpt-oss, avec repli automatique si un modèle est refusé ou saturé. |
 | `ALBERT_AUDIO_MODEL` | Imposer un modèle de transcription précis. |
 | `ALBERT_BASE_URL` | Autre adresse d'API, par défaut `https://albert.api.etalab.gouv.fr/v1`. |
 

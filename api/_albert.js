@@ -27,6 +27,13 @@ export async function modelsOf(type) {
     cachedAt = Date.now();
   }
   const pref = type === 'text-generation' ? process.env.ALBERT_TEXT_MODEL : process.env.ALBERT_AUDIO_MODEL;
-  const ids = cache.filter(m => m.type === type).map(m => m.id);
+  let ids = cache.filter(m => m.type === type).map(m => m.id);
+  if (type === 'text-generation') {
+    // Ordre de préférence : modèles qui répondent vite et proprement en JSON d'abord.
+    // gpt-oss raisonne longtemps (risque de réponse coupée) ; deepseek est réservé à certaines administrations.
+    const rank = id => { const i = id.toLowerCase();
+      return i.includes('gemma') ? 0 : i.includes('mistral-small') ? 1 : i.includes('ministral') ? 2 : i.includes('gpt-oss') ? 3 : i.includes('deepseek') ? 5 : 4; };
+    ids = ids.sort((a, b) => rank(a) - rank(b));
+  }
   return pref ? [pref, ...ids.filter(i => i !== pref)] : ids;
 }

@@ -460,18 +460,45 @@ Réponds uniquement avec du JSON, sans texte autour, de la forme :
 {"events":[{"type":"<type>","team":"A" ou "B","player":"<prénom>" ou null,${M().sport==='basket'?'"points":2,':''}"note":"<résumé de 3 à 8 mots>"}]}
 Si aucune action : {"events":[]}`;
 }
-function parseJSON(t){t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');return JSON.parse(t.slice(a,b+1))}
+function parseJSON(t){
+  t=String(t||'').replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/```(?:json)?/gi,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(e){}}
+  const c=t.indexOf('['),d=t.lastIndexOf(']');
+  if(c>=0&&d>c){const arr=JSON.parse(t.slice(c,d+1));return {events:Array.isArray(arr)?arr:[]}}
+  throw new SyntaxError('no json');
+}
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m+n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+const TYPE_ALIAS={panier:'panier',panier_marque:'panier',basket:'panier',but:'but',but_marque:'but',goal:'but',tir_rate:'tir_rate',tir_manque:'tir_rate',tir:'tir_rate',arret:'arret',arret_gardien:'arret',parade:'arret',passe_decisive:'passe_decisive',passe:'passe_decisive',assist:'passe_decisive',perte_balle:'perte_balle',perte_de_balle:'perte_balle',perte:'perte_balle',balle_perdue:'perte_balle',recuperation:'recuperation',interception:'recuperation',vol:'recuperation',rebond:'rebond',faute:'faute',exclusion:'exclusion',point:'point',point_gagne:'point',coup_gagnant:'coup_gagnant',ace:'ace',service_gagnant:'ace',faute_directe:'faute_directe',faute_service:'faute_service',faute_de_service:'faute_service'};
+function matchType(x,types){const k=norm(x).replace(/ /g,'_');if(types.includes(k))return k;const v=TYPE_ALIAS[k];return v&&types.includes(v)?v:(k==='panier'&&types.includes('but')?'but':k==='but'&&types.includes('panier')?'panier':null)}
+function matchTeam(x,T){
+  const v=norm(x);if(!v)return null;
+  if(/^(equipe )?a$/.test(v))return 'A';if(/^(equipe )?b$/.test(v))return 'B';
+  for(const k of ['A','B']){const n=norm(T[k].name),c=norm(colorName(T[k].color));
+    if(n&&(v===n||v.includes(n)||n.includes(v)))return k;if(c&&v.includes(c))return k;}
+  return null;
+}
+function matchPlayer(x,T,team){
+  const v=norm(x);if(!v)return null;
+  const all=[];for(const k of ['A','B'])for(const p of T[k].players)all.push({k,p,n:norm(p)});
+  let hit=all.find(o=>o.n===v)||all.find(o=>v.split(' ').includes(o.n)||o.n.split(' ').includes(v));
+  if(!hit){let best=null,bd=9;for(const o of all){const d=lev(v,o.n);const lim=o.n.length<=4?1:2;if(d<=lim&&(d<bd||(d===bd&&o.k===team))){best=o;bd=d}}hit=best}
+  return hit;
+}
 function clean(raw,t){
   const types=SPORTS[M().sport].types.map(x=>x[0]),T=TM(),out=[];
-  const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
-  for(const r of (raw&&raw.events)||[]){
-    if(!r||!types.includes(r.type))continue;
-    let team=r.team==='A'||r.team==='B'?r.team:null,player=null;
-    if(r.player){for(const k of ['A','B']){const p=T[k].players.find(x=>norm(x)===norm(r.player));if(p){player=p;if(team!==k)team=k;break}}}
+  const list=Array.isArray(raw)?raw:(raw&&(raw.events||raw.actions))||[];
+  for(const r of list){
+    if(!r)continue;
+    const type=matchType(r.type||r.action,types);if(!type)continue;
+    let team=matchTeam(r.team||r.equipe,T),player=null;
+    const h=matchPlayer(r.player||r.joueur,T,team);
+    if(h){player=h.p;team=h.k}
     if(!team)continue;
-    out.push({id:S.seq++,t,team,player,type:r.type,points:r.type==='panier'?Math.max(1,Math.min(3,+r.points||2)):undefined,note:String(r.note||'').slice(0,80)});
+    out.push({id:S.seq++,t,team,player,type,points:type==='panier'?Math.max(1,Math.min(3,+r.points||2)):undefined,note:String(r.note||'').slice(0,80)});
   }
-  return out;
+  return {evs:out,seen:list.length};
 }
 async function flush(){
   if(busy||!queue.length)return;
@@ -480,12 +507,13 @@ async function flush(){
   try{
     const p=buildPrompt(items);
     const r=parseJSON((await api('/api/interpret',{prompt:p})).text);
-    if(m===M()){const evs=clean(r,items[0].t);
+    if(m===M()){const {evs,seen}=clean(r,items[0].t);
     m.events.push(...evs);evs.forEach(e=>lastNew.add(e.id));
-    $('micStatus').textContent=evs.length?`${evs.length} action${evs.length>1?'s':''} ajoutée${evs.length>1?'s':''}.`:'Aucune action de jeu repérée dans cette phrase.';}
+    $('micStatus').textContent=evs.length?`${evs.length} action${evs.length>1?'s':''} ajoutée${evs.length>1?'s':''}.`:seen?`Albert a vu ${seen} action${seen>1?'s':''} mais sans pouvoir dire quelle équipe : citez le prénom ou la couleur de l'équipe.`:'Aucune action de jeu repérée dans cette phrase.';}
   }catch(err){
     if(err&&err.code==='rate_limited'){queue.unshift(...items);$('micStatus').textContent='Trop de demandes, nouvel essai dans quelques secondes…';busy=false;setTimeout(flush,6000);return}
-    $('micStatus').textContent=(err instanceof SyntaxError?'Réponse d\'Albert illisible pour cette phrase.':errMsg(err))+' Vous pouvez ajouter l\'action à la main.';
+    console.warn('interprétation',err);
+    $('micStatus').textContent=(err instanceof SyntaxError?'Réponse d\'Albert illisible pour cette phrase.':errMsg(err)+(err&&err.message&&err.code==='albert_error'?' ('+err.message+')':''))+' Vous pouvez ajouter l\'action à la main.';
   }
   items.forEach(x=>x.done=true);busy=false;save();renderAll();renderTrans();
   if(queue.length)flush();
