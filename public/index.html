@@ -84,6 +84,8 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:end;white-
 th:first-child,td:first-child{text-align:start}
 th{font-size:14px;color:var(--mut);font-weight:600}
 td.hi{color:var(--acc);font-weight:700}
+td.pos{color:#1b7f3a}td.neg{color:#c62828}
+.vol{display:inline-block;width:70px;height:8px;background:#e6e6e6;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.vol i{display:block;height:100%}
 svg text{fill:var(--mut);font-size:12px}
 .sample{font-size:13px;color:var(--mut)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
@@ -576,6 +578,20 @@ function computeStats(){
   const tot=pt.A+pt.B,poss=tot>0?{A:Math.round(pt.A/tot*100),B:100-Math.round(pt.A/tot*100)}:null;
   return {team,pl,poss,pc};
 }
+const POS=new Set(['panier','but','tir_rate','passe_decisive','recuperation','rebond','arret','point','coup_gagnant','ace']);
+const NEG=new Set(['perte_balle','faute','exclusion','faute_directe','faute_service']);
+const NO_TOUCH=new Set(['faute','exclusion']);
+function playerBilan(st){
+  const out={};
+  for(const t of ['A','B']){
+    const P=st.pl[t];
+    const rows=Object.keys(P).map(n=>{let pos=0,neg=0,tch=0;for(const [k,v] of Object.entries(P[n])){if(k==='_score')continue;if(POS.has(k))pos+=v;if(NEG.has(k))neg+=v;if(!NO_TOUCH.has(k))tch+=v}return {n,score:P[n]._score,pos,neg,bil:pos-neg,tch}});
+    const tot=rows.reduce((a,r)=>a+r.tch,0);
+    rows.forEach(r=>r.vol=tot?Math.round(r.tch/tot*100):0);
+    out[t]=rows.sort((x,y)=>y.tch-x.tch||y.bil-x.bil);
+  }
+  return out;
+}
 function renderStats(){
   const sp=SPORTS[M().sport],T=TM(),st=computeStats(),tt=M().sport==='tt';
   const shot=k=>{const m=st.team[k][M().sport==='basket'?'panier':'but']||0,r=st.team[k].tir_rate||0;return m+r?Math.round(m/(m+r)*100):null};
@@ -589,12 +605,12 @@ function renderStats(){
   if(!tt){const a=shot('A'),b=shot('B');if(a!=null||b!=null)rows.push(['Réussite au tir (%)',a??0,b??0]);if(st.poss)rows.push(['Possession (%)',st.poss.A,st.poss.B]);rows.push(['Possessions (estim.)',st.pc.A,st.pc.B])}
   for(const [kk,l] of sp.types)rows.push([l,st.team.A[kk],st.team.B[kk]]);
   $('cmp').innerHTML=rows.map(([l,a,b])=>{const m=Math.max(a,b,1);return `<div class="l"><i style="width:${a/m*100}%;background:${esc(T.A.color)}"></i><b>${a}</b></div><div class="lab">${esc(l)}</div><div class="r"><i style="width:${b/m*100}%;background:${esc(T.B.color)}"></i><b>${b}</b></div>`}).join('');
-  const cols=[['_score',sp.score],...sp.types],bad=new Set(['perte_balle','faute','tir_rate','faute_directe','faute_service','exclusion']);
+  const rk=playerBilan(st);
   $('players').innerHTML=['A','B'].map(t=>{
-    const P=st.pl[t],names=Object.keys(P);
-    const best=Object.fromEntries(cols.map(([c])=>[c,Math.max(0,...names.map(n=>P[n][c]))]));
-    return `<div class="card" style="margin-top:20px;border-top:8px solid ${esc(T[t].color)}"><h3>${esc(T[t].name)}</h3><div class="scroll"><table><thead><tr><th>Joueur</th>${cols.map(([,l])=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${names.map(n=>`<tr><td>${esc(n)}</td>${cols.map(([c])=>`<td class="${P[n][c]&&P[n][c]===best[c]&&!bad.has(c)?'hi':''}">${P[n][c]}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}">Aucun joueur.</td></tr>`}</tbody></table></div></div>`;
-  }).join('');
+    const R=rk[t];
+    const rowsP=R.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.score}</td><td class="pos">+${r.pos}</td><td class="neg">−${r.neg}</td><td class="${r.bil>0?'pos':r.bil<0?'neg':''}"><b>${r.bil>0?'+':''}${r.bil}</b></td><td><div class="vol"><i style="width:${r.vol}%;background:${esc(T[t].color)}"></i></div><b>${r.vol} %</b> <span class="hint">(${r.tch})</span></td></tr>`).join('');
+    return `<div class="card" style="margin-top:20px;border-top:8px solid ${esc(T[t].color)}"><h3>${esc(T[t].name)}</h3><div class="scroll"><table><thead><tr><th>Joueur</th><th>${esc(sp.score)}</th><th>Actions +</th><th>Actions −</th><th>Bilan</th><th>Volume de jeu</th></tr></thead><tbody>${rowsP||'<tr><td colspan="6">Aucun joueur.</td></tr>'}</tbody></table></div></div>`;
+  }).join('')+`<p class="hint" style="margin-top:10px">${tt?'Actions + : points, coups gagnants, services gagnants. Actions − : fautes directes, fautes de service.':'Actions + : tirs (marqués ou ratés), passes décisives, récupérations, rebonds, arrêts. Actions − : pertes de balle (dont passes ratées), fautes, exclusions.'} Volume de jeu : part des ballons touchés par le joueur dans le total de son équipe (entre parenthèses, son nombre de ballons touchés).</p>`;
   $('possNote').textContent=tt?'':'La possession est une estimation : après un panier, une perte de balle ou une faute, le ballon passe à l\'autre équipe ; après une récupération ou un rebond, il reste à l\'équipe qui l\'a. Le temps entre deux actions est compté pour l\'équipe qui a le ballon.';
   drawChart();
 }
@@ -617,7 +633,7 @@ function summary(){
   let o=`${sp.name} : ${T.A.name} ${s.A} – ${s.B} ${T.B.name}\n`;
   if(st.poss)o+=`Possession estimée : ${st.poss.A} % – ${st.poss.B} %\n`;
   for(const [k,l] of sp.types)o+=`${l} : ${st.team.A[k]} – ${st.team.B[k]}\n`;
-  for(const t of ['A','B']){o+=`\n${T[t].name}\n`;for(const [n,p] of Object.entries(st.pl[t])){const parts=[['_score',sp.score],...sp.types].filter(([k])=>p[k]).map(([k,l])=>`${l} ${p[k]}`);o+=`- ${n} : ${parts.join(', ')||'aucune action notée'}\n`}}
+  const rk=playerBilan(st);for(const t of ['A','B']){o+=`\n${T[t].name}\n`;for(const r of rk[t])o+=`- ${r.n} : ${sp.score.toLowerCase()} ${r.score}, actions + ${r.pos}, actions − ${r.neg}, bilan ${r.bil>0?'+':''}${r.bil}, volume de jeu ${r.vol} %\n`}
   return o;
 }
 $('copy').addEventListener('click',()=>{navigator.clipboard.writeText(summary()).then(()=>toast('Bilan copié : collez-le où vous voulez'),()=>toast('Copie impossible dans ce navigateur'))});
