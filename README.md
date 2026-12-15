@@ -1,5 +1,7 @@
 # Commentateur de match (version autonome, IA Albert)
 
+👉 **Ouvrir l'application : https://commentateur-two.vercel.app**
+
 Application d'EPS : les élèves commentent un match de basket, de handball ou de tennis de table. La voix est transcrite et comprise par **Albert**, l'IA de l'État. Classes, équipes et statistiques restent sur l'appareil (tablette ou ordinateur), jamais sur un serveur.
 
 ## Ce qui part où
