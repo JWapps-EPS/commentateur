@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Commentateur de match</title>
 <meta name="robots" content="noindex">
-<meta name="claude:search" content="Application de cours d'EPS où des élèves commentent à voix haute un match de basket, de handball ou de tennis de table. Le commentaire est transcrit en direct, l'IA Albert le comprend en langage libre et en tire les actions de jeu. Le professeur enregistre ses classes et compose des équipes. Un tableau d'affichage, une liste d'actions modifiable et des statistiques individuelles et collectives (buts, passes décisives, pertes de balle, possession).">
+<meta name="claude:search" content="Application de cours d'EPS où des élèves commentent à voix haute un match de basket, de handball, de football, d'ultimate ou de tennis de table. Le commentaire est transcrit en direct, l'IA Albert le comprend en langage libre et en tire les actions de jeu. Le professeur enregistre ses classes et compose des équipes. Un tableau d'affichage, une liste d'actions modifiable et des statistiques individuelles et collectives (buts, passes décisives, pertes de balle, possession).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -220,6 +220,9 @@ svg text{fill:var(--mut);font-size:12px}
 const SPORTS={
   basket:{name:'Basket',score:'Points',types:[['panier','Panier marqué'],['tir_rate','Tir raté'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['rebond','Rebond'],['faute','Faute']]},
   handball:{name:'Handball',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['exclusion','Exclusion 2 min']]},
+  foot:{name:'Football',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['carton','Carton (jaune ou rouge)']]},
+  ultimate:{name:'Ultimate',score:'Points',types:[['but','Point marqué'],['passe_decisive','Passe décisive'],['perte_balle','Perte du disque'],['recuperation','Interception / défense'],['faute','Faute']],
+    defs:{but:'le joueur attrape le disque dans la zone d\'en-but adverse : son équipe marque 1 point',passe_decisive:'la passe attrapée dans la zone d\'en-but qui donne le point',perte_balle:'le joueur perd le disque : passe ratée, disque tombé, sorti du terrain, intercepté, compte de 10 secondes atteint',recuperation:'le joueur récupère le disque : interception, défense qui fait tomber le disque (block)',faute:'le joueur commet une faute (contact, marcher)'}},
   tt:{name:'Tennis de table',score:'Points',types:[['point','Point gagné'],['coup_gagnant','Coup gagnant'],['ace','Service gagnant'],['faute_directe','Faute directe'],['faute_service','Faute de service']]}
 };
 const DEFS={
@@ -233,6 +236,7 @@ const DEFS={
   rebond:'le joueur prend un rebond',
   faute:'le joueur commet une faute',
   exclusion:'le joueur est exclu 2 minutes',
+  carton:'le joueur reçoit un carton jaune ou rouge',
   point:'le joueur gagne le point sans précision sur la manière',
   coup_gagnant:'le joueur gagne le point par un coup gagnant (smash, top spin, attaque imparable)',
   ace:'le joueur gagne le point directement sur son service',
@@ -432,7 +436,7 @@ function addPhrase(text){
 }
 function buildPrompt(items){
   const sp=SPORTS[M().sport],T=TM();
-  const types=sp.types.map(([k])=>`- ${k} : ${DEFS[k]}`).join('\n');
+  const types=sp.types.map(([k])=>`- ${k} : ${(sp.defs||{})[k]||DEFS[k]}`).join('\n');
   const recent=M().events.slice(-6).map(e=>`${fmt(e.t)} ${e.type} ${e.team?T[e.team].name:''} ${e.player||''}`).join('\n')||'(aucune)';
   const ctx=M().log.filter(x=>x.done).slice(-3).map(x=>x.text).join(' / ')||'(début du match)';
   return `Tu es le statisticien d'un match de ${sp.name} commenté à l'oral par des élèves de collège ou lycée en cours d'EPS. Le texte vient d'une reconnaissance vocale dans un gymnase bruyant : des mots et des prénoms peuvent être mal transcrits. Les élèves parlent librement, avec leurs mots à eux.
@@ -457,7 +461,7 @@ Consignes :
 - Résous « il », « elle », « le même » d'après le contexte. Si seule l'équipe est citée (par son nom ou sa couleur, « les rouges »), mets l'équipe et player null.
 - Un but ou panier précédé d'une passe d'un coéquipier nommé donne aussi une passe_decisive pour ce coéquipier.
 - Ignore les encouragements, avis, blagues et phrases sans action.
-${M().sport==='tt'?'- En tennis de table, note une seule action par échange : celle qui explique qui gagne le point.\n':''}
+${M().sport==='ultimate'?'- En ultimate, on joue avec un disque (frisbee), sans arbitre et sans contact. « Point », « en-but », « attrapé dans la zone » = but. « Drop », « disque tombé » = perte_balle. « Block », « il le fait tomber » = recuperation pour le défenseur.\n':''}${M().sport==='foot'?'- En football, « une frappe », « il tente sa chance » non convertie = tir_rate. « Corner », « touche » ou « sortie de but » ne sont pas des actions à noter, sauf si un joueur perd clairement le ballon.\n':''}${M().sport==='tt'?'- En tennis de table, note une seule action par échange : celle qui explique qui gagne le point.\n':''}
 Réponds uniquement avec du JSON, sans texte autour, de la forme :
 {"events":[{"type":"<type>","team":"A" ou "B","player":"<prénom>" ou null,${M().sport==='basket'?'"points":2,':''}"note":"<résumé de 3 à 8 mots>"}]}
 Si aucune action : {"events":[]}`;
@@ -472,8 +476,8 @@ function parseJSON(t){
 }
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m+n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
-const TYPE_ALIAS={panier:'panier',panier_marque:'panier',basket:'panier',but:'but',but_marque:'but',goal:'but',tir_rate:'tir_rate',tir_manque:'tir_rate',tir:'tir_rate',arret:'arret',arret_gardien:'arret',parade:'arret',passe_decisive:'passe_decisive',passe:'passe_decisive',assist:'passe_decisive',perte_balle:'perte_balle',perte_de_balle:'perte_balle',perte:'perte_balle',balle_perdue:'perte_balle',recuperation:'recuperation',interception:'recuperation',vol:'recuperation',rebond:'rebond',faute:'faute',exclusion:'exclusion',point:'point',point_gagne:'point',coup_gagnant:'coup_gagnant',ace:'ace',service_gagnant:'ace',faute_directe:'faute_directe',faute_service:'faute_service',faute_de_service:'faute_service'};
-function matchType(x,types){const k=norm(x).replace(/ /g,'_');if(types.includes(k))return k;const v=TYPE_ALIAS[k];return v&&types.includes(v)?v:(k==='panier'&&types.includes('but')?'but':k==='but'&&types.includes('panier')?'panier':null)}
+const TYPE_ALIAS={panier:'panier',panier_marque:'panier',basket:'panier',but:'but',but_marque:'but',goal:'but',tir_rate:'tir_rate',tir_manque:'tir_rate',tir:'tir_rate',arret:'arret',arret_gardien:'arret',parade:'arret',passe_decisive:'passe_decisive',passe:'passe_decisive',assist:'passe_decisive',perte_balle:'perte_balle',perte_de_balle:'perte_balle',perte:'perte_balle',balle_perdue:'perte_balle',recuperation:'recuperation',interception:'recuperation',vol:'recuperation',rebond:'rebond',faute:'faute',exclusion:'exclusion',carton:'carton',carton_jaune:'carton',carton_rouge:'carton',drop:'perte_balle',turnover:'perte_balle',block:'recuperation',defense:'recuperation',point:'point',point_gagne:'point',coup_gagnant:'coup_gagnant',ace:'ace',service_gagnant:'ace',faute_directe:'faute_directe',faute_service:'faute_service',faute_de_service:'faute_service'};
+function matchType(x,types){const k=norm(x).replace(/ /g,'_');if(types.includes(k))return k;const v=TYPE_ALIAS[k];return v&&types.includes(v)?v:((k==='panier'||k==='point'||k==='point_marque')&&types.includes('but')?'but':k==='but'&&types.includes('panier')?'panier':null)}
 function matchTeam(x,T){
   const v=norm(x);if(!v)return null;
   if(/^(equipe )?a$/.test(v))return 'A';if(/^(equipe )?b$/.test(v))return 'B';
@@ -579,8 +583,8 @@ function computeStats(){
   return {team,pl,poss,pc};
 }
 const POS=new Set(['panier','but','tir_rate','passe_decisive','recuperation','rebond','arret','point','coup_gagnant','ace']);
-const NEG=new Set(['perte_balle','faute','exclusion','faute_directe','faute_service']);
-const NO_TOUCH=new Set(['faute','exclusion']);
+const NEG=new Set(['perte_balle','faute','exclusion','carton','faute_directe','faute_service']);
+const NO_TOUCH=new Set(['faute','exclusion','carton']);
 function playerBilan(st){
   const out={};
   for(const t of ['A','B']){
@@ -602,7 +606,7 @@ function renderStats(){
   else k.push(['Fautes directes',st.team.A.faute_directe+' – '+st.team.B.faute_directe]);
   $('kpis').innerHTML=k.map(([l,v])=>`<div class="kpi"><div class="hint">${esc(l)}</div><div class="big">${esc(v)}</div></div>`).join('');
   const rows=[[sp.score,st.team.A._score,st.team.B._score]];
-  if(!tt){const a=shot('A'),b=shot('B');if(a!=null||b!=null)rows.push(['Réussite au tir (%)',a??0,b??0]);if(st.poss)rows.push(['Possession (%)',st.poss.A,st.poss.B]);rows.push(['Possessions (estim.)',st.pc.A,st.pc.B])}
+  if(!tt){const a=shot('A'),b=shot('B');if((a!=null||b!=null)&&sp.types.some(x=>x[0]==='tir_rate'))rows.push(['Réussite au tir (%)',a??0,b??0]);if(st.poss)rows.push(['Possession (%)',st.poss.A,st.poss.B]);rows.push(['Possessions (estim.)',st.pc.A,st.pc.B])}
   for(const [kk,l] of sp.types)rows.push([l,st.team.A[kk],st.team.B[kk]]);
   $('cmp').innerHTML=rows.map(([l,a,b])=>{const m=Math.max(a,b,1);return `<div class="l"><i style="width:${a/m*100}%;background:${esc(T.A.color)}"></i><b>${a}</b></div><div class="lab">${esc(l)}</div><div class="r"><i style="width:${b/m*100}%;background:${esc(T.B.color)}"></i><b>${b}</b></div>`}).join('');
   const rk=playerBilan(st);
@@ -611,7 +615,7 @@ function renderStats(){
     const rowsP=R.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.score}</td><td class="pos">+${r.pos}</td><td class="neg">−${r.neg}</td><td class="${r.bil>0?'pos':r.bil<0?'neg':''}"><b>${r.bil>0?'+':''}${r.bil}</b></td><td><div class="vol"><i style="width:${r.vol}%;background:${esc(T[t].color)}"></i></div><b>${r.vol} %</b> <span class="hint">(${r.tch})</span></td></tr>`).join('');
     return `<div class="card" style="margin-top:20px;border-top:8px solid ${esc(T[t].color)}"><h3>${esc(T[t].name)}</h3><div class="scroll"><table><thead><tr><th>Joueur</th><th>${esc(sp.score)}</th><th>Actions +</th><th>Actions −</th><th>Bilan</th><th>Volume de jeu</th></tr></thead><tbody>${rowsP||'<tr><td colspan="6">Aucun joueur.</td></tr>'}</tbody></table></div></div>`;
   }).join('')+`<p class="hint" style="margin-top:10px">${tt?'Actions + : points, coups gagnants, services gagnants. Actions − : fautes directes, fautes de service.':'Actions + : tirs (marqués ou ratés), passes décisives, récupérations, rebonds, arrêts. Actions − : pertes de balle (dont passes ratées), fautes, exclusions.'} Volume de jeu : part des ballons touchés par le joueur dans le total de son équipe (entre parenthèses, son nombre de ballons touchés).</p>`;
-  $('possNote').textContent=tt?'':'La possession est une estimation : après un panier, une perte de balle ou une faute, le ballon passe à l\'autre équipe ; après une récupération ou un rebond, il reste à l\'équipe qui l\'a. Le temps entre deux actions est compté pour l\'équipe qui a le ballon.';
+  $('possNote').textContent=tt?'':'La possession est une estimation : après un panier, un but, une perte de balle ou une faute, le ballon passe à l\'autre équipe ; après une récupération ou un rebond, il reste à l\'équipe qui l\'a. Le temps entre deux actions est compté pour l\'équipe qui a le ballon.';
   drawChart();
 }
 function drawChart(){
