@@ -135,6 +135,7 @@ svg text{fill:var(--mut);font-size:12px}
       <label for="cName">Nom de la classe</label><input id="cName" style="width:100%" placeholder="Ex. 4e B">
       <label for="cStud">Élèves (un prénom par ligne, ou collés depuis une liste)</label>
       <textarea id="cStud" rows="14"></textarea>
+      <p class="hint">Prénom rare ? Ajoutez entre parenthèses comment il se prononce ou comment l'IA l'écrit, par exemple <b>Kyliann (Kilian / Kilyan)</b>. Quand vous corrigez un joueur dans la liste des actions, l'application retient aussi la confusion.</p>
       <p class="hint" id="cCount"></p>
       <div class="row"><button class="pri" id="toTeams">Faire les équipes de cette classe</button><button id="delClass">Supprimer la classe</button></div>
     </div>
@@ -273,10 +274,25 @@ const cls=()=>S.classes.find(c=>c.id===S.cur)||S.classes[0];
 const classTeams=()=>{const c=cls();return c?S.teams.filter(t=>t.classId===c.id):[]};
 const blankTeam=(n,c)=>({name:n,color:c,players:[]});
 const TM=()=>({A:S.teams.find(t=>t.id===M().a)||blankTeam('Équipe 1','#d62828'),B:S.teams.find(t=>t.id===M().b)||blankTeam('Équipe 2','#1d5fd1')});
+// Sons ou graphies connus de chaque prénom (notés par le prof ou appris des corrections)
+function soundsOf(T){const out=[];for(const k of ['A','B']){const c=S.classes.find(x=>x.id===T[k].classId);const so=(c&&c.sounds)||{};for(const p of T[k].players)for(const a of so[p]||[])out.push({k,p,a})}return out}
+function learnSound(team,player,heard){
+  const t=S.teams.find(x=>x.id===M()[team==='A'?'a':'b']);const c=t&&S.classes.find(x=>x.id===t.classId);if(!c||!heard||!player)return false;
+  if(norm(heard)===norm(player))return false;c.sounds=c.sounds||{};const l=c.sounds[player]=c.sounds[player]||[];
+  if(l.some(x=>norm(x)===norm(heard)))return false;
+  for(const k in c.sounds)if(k!==player)c.sounds[k]=c.sounds[k].filter(x=>norm(x)!==norm(heard));l.push(heard);return true;
+}
 const other=t=>t==='A'?'B':'A';
 const typeLab=t=>(SPORTS[M().sport].types.find(x=>x[0]===t)||[t,t])[1];
 const now=()=>{const c=M().clock;return Math.round((c.acc+(c.run?Date.now()-c.since:0))/1000)};
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function parseStudents(t){
+  const sounds={},students=parseList(String(t).replace(/\(([^)]*)\)?/g,(m,x)=>'('+x.replace(/[,;\t\n]+/g,'/')+(m.endsWith(')')?')':''))).map(x=>{
+    const m=x.match(/^([^(]+)\(([^)]*)\)?\s*$/);if(!m)return x;
+    const n=m[1].trim(),a=m[2].split('/').map(y=>y.trim()).filter(Boolean);if(a.length)sounds[n]=a;return n}).filter(Boolean);
+  for(const k in sounds)if(!students.includes(k))delete sounds[k];
+  return {students,sounds};
+}
 const parseList=t=>{const seen=new Set();return t.split(/[\n;,\t]+/).map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
 function armed(b,label,ask,fn){if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;fn();return}b.dataset.arm=1;b.textContent=ask;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=label}},3500)}
@@ -298,13 +314,13 @@ function renderClasses(){
   $('clist').innerHTML=S.classes.map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===S.cur}">${esc(c.name||'Sans nom')}<span class="hint"> · ${c.students.length} élèves</span></button>`).join('')||'<p class="empty">Aucune classe.</p>';
   const c=cls();$('cedit').hidden=!c;if(!c)return;
   if(document.activeElement!==$('cName'))$('cName').value=c.name;
-  if(document.activeElement!==$('cStud'))$('cStud').value=c.students.join('\n');
+  if(document.activeElement!==$('cStud'))$('cStud').value=c.students.map(n=>{const a=(c.sounds||{})[n];return a&&a.length?n+' ('+a.join(' / ')+')':n}).join('\n');
   $('cCount').textContent=c.students.length+' élève'+(c.students.length>1?'s':'');
 }
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cur=+b.dataset.c;save();renderClasses()});
 $('newClass').addEventListener('click',()=>{const c={id:S.seq++,name:'Nouvelle classe',students:[]};S.classes.push(c);S.cur=c.id;save();renderClasses();$('cName').focus();$('cName').select()});
 $('cName').addEventListener('input',e=>{cls().name=e.target.value;save();renderClasses()});
-$('cStud').addEventListener('input',e=>{cls().students=parseList(e.target.value);save();renderClasses()});
+$('cStud').addEventListener('input',e=>{const c=cls(),r=parseStudents(e.target.value);c.students=r.students;c.sounds=r.sounds;save();renderClasses()});
 $('cStud').addEventListener('blur',renderClasses);
 $('toTeams').addEventListener('click',()=>{location.hash='equipes'});
 $('delClass').addEventListener('click',e=>armed(e.currentTarget,'Supprimer la classe','Confirmer la suppression ?',()=>{const id=cls().id;S.classes=S.classes.filter(c=>c.id!==id);S.teams=S.teams.filter(t=>t.classId!==id);S.cur=S.classes[0]?.id||null;save();renderClasses();toast('Classe supprimée')}));
@@ -388,6 +404,7 @@ $('evlist').addEventListener('change',e=>{
   const k=e.target.dataset.k;let v=e.target.value;
   if(k==='points')v=Math.max(1,Math.min(3,+v||2));
   if(k==='player')v=v||null;
+  if(k==='player'&&v&&ev.heard&&learnSound(ev.team,v,ev.heard))toast(`Retenu : « ${ev.heard} » = ${v}`);
   ev[k]=v;if(k==='team')ev.player=null;if(k==='type'&&v==='panier'&&!ev.points)ev.points=2;
   save();renderAll();
 });
@@ -414,8 +431,8 @@ function renderTrans(force){
 
 /* ---------- serveur (Albert) ---------- */
 const getCode=()=>{try{return localStorage.getItem('commentateur-code')||''}catch(e){return ''}};
-async function api(path,body,type){
-  const r=await fetch(path,{method:'POST',headers:{'content-type':type||'application/json','x-app-code':getCode()},body:type?body:JSON.stringify(body)});
+async function api(path,body,type,extra){
+  const r=await fetch(path,{method:'POST',headers:{'content-type':type||'application/json','x-app-code':getCode(),...(extra||{})},body:type?body:JSON.stringify(body)});
   let d={};try{d=await r.json()}catch(e){}
   if(!r.ok){const err=new Error(d.message||d.error||('Erreur '+r.status));err.code=d.error||('http_'+r.status);throw err}
   return d;
@@ -439,11 +456,12 @@ function buildPrompt(items){
   const types=sp.types.map(([k])=>`- ${k} : ${(sp.defs||{})[k]||DEFS[k]}`).join('\n');
   const recent=M().events.slice(-6).map(e=>`${fmt(e.t)} ${e.type} ${e.team?T[e.team].name:''} ${e.player||''}`).join('\n')||'(aucune)';
   const ctx=M().log.filter(x=>x.done).slice(-3).map(x=>x.text).join(' / ')||'(début du match)';
+  const so=soundsOf(T);const soTxt=so.length?'\nPrénoms souvent mal transcrits (forme entendue → vrai prénom) : '+so.map(x=>`« ${x.a} » → ${x.p}`).join(' ; ')+'\n':'';
   return `Tu es le statisticien d'un match de ${sp.name} commenté à l'oral par des élèves de collège ou lycée en cours d'EPS. Le texte vient d'une reconnaissance vocale dans un gymnase bruyant : des mots et des prénoms peuvent être mal transcrits. Les élèves parlent librement, avec leurs mots à eux.
 
 Équipe A « ${T.A.name} » (maillot ${colorName(T.A.color)}) : ${T.A.players.join(', ')||'(prénoms non renseignés)'}
 Équipe B « ${T.B.name} » (maillot ${colorName(T.B.color)}) : ${T.B.players.join(', ')||'(prénoms non renseignés)'}
-
+${soTxt}
 Types d'actions possibles :
 ${types}
 
@@ -457,13 +475,13 @@ NOUVEAU COMMENTAIRE À ANALYSER :
 
 Consignes :
 - Relève uniquement les actions de jeu décrites dans le nouveau commentaire, dans l'ordre.
-- Rapproche chaque prénom entendu du prénom le plus proche de l'effectif (sons proches, fautes de transcription). Mets le prénom exactement comme dans l'effectif, ou null si personne n'est identifiable.
+- Les prénoms des élèves sont souvent rares et mal écrits par la reconnaissance vocale. Rapproche chaque prénom entendu du prénom de l'effectif qui se prononce de la façon la plus proche (même son, même début, syllabes proches), en t'aidant de la liste des formes connues ci-dessus. Mets le prénom exactement comme dans l'effectif, ou null si personne n'est identifiable. Mets dans "heard" le mot tel qu'il est écrit dans le commentaire.
 - Résous « il », « elle », « le même » d'après le contexte. Si seule l'équipe est citée (par son nom ou sa couleur, « les rouges »), mets l'équipe et player null.
 - Un but ou panier précédé d'une passe d'un coéquipier nommé donne aussi une passe_decisive pour ce coéquipier.
 - Ignore les encouragements, avis, blagues et phrases sans action.
 ${M().sport==='ultimate'?'- En ultimate, on joue avec un disque (frisbee), sans arbitre et sans contact. « Point », « en-but », « attrapé dans la zone » = but. « Drop », « disque tombé » = perte_balle. « Block », « il le fait tomber » = recuperation pour le défenseur.\n':''}${M().sport==='foot'?'- En football, « une frappe », « il tente sa chance » non convertie = tir_rate. « Corner », « touche » ou « sortie de but » ne sont pas des actions à noter, sauf si un joueur perd clairement le ballon.\n':''}${M().sport==='tt'?'- En tennis de table, note une seule action par échange : celle qui explique qui gagne le point.\n':''}
 Réponds uniquement avec du JSON, sans texte autour, de la forme :
-{"events":[{"type":"<type>","team":"A" ou "B","player":"<prénom>" ou null,${M().sport==='basket'?'"points":2,':''}"note":"<résumé de 3 à 8 mots>"}]}
+{"events":[{"type":"<type>","team":"A" ou "B","player":"<prénom>" ou null,"heard":"<mot entendu>" ou null,${M().sport==='basket'?'"points":2,':''}"note":"<résumé de 3 à 8 mots>"}]}
 Si aucune action : {"events":[]}`;
 }
 function parseJSON(t){
@@ -485,12 +503,27 @@ function matchTeam(x,T){
     if(n&&(v===n||v.includes(n)||n.includes(v)))return k;if(c&&v.includes(c))return k;}
   return null;
 }
-function matchPlayer(x,T,team){
-  const v=norm(x);if(!v)return null;
-  const all=[];for(const k of ['A','B'])for(const p of T[k].players)all.push({k,p,n:norm(p)});
-  let hit=all.find(o=>o.n===v)||all.find(o=>v.split(' ').includes(o.n)||o.n.split(' ').includes(v));
-  if(!hit){let best=null,bd=9;for(const o of all){const d=lev(v,o.n);const lim=o.n.length<=4?1:2;if(d<=lim&&(d<bd||(d===bd&&o.k===team))){best=o;bd=d}}hit=best}
-  return hit;
+// Forme « sonore » simplifiée d'un prénom, pour rapprocher Kyliann / Kilian, Maëlys / Maélise, Djessy / Jessie…
+function phon(s){
+  let x=norm(s).replace(/ /g,'');
+  x=x.replace(/ph/g,'f').replace(/th/g,'t').replace(/dj|dg/g,'j').replace(/ch|sh|sch/g,'X').replace(/qu|ck|c(?=[aou]|$|[^eiy])|q|k/g,'k').replace(/c(?=[eiy])/g,'s').replace(/g(?=[eiy])/g,'j').replace(/gu(?=[eiy])/g,'g').replace(/w/g,'v').replace(/x/g,'ks').replace(/z/g,'s').replace(/y/g,'i');
+  x=x.replace(/([a-z])\1+/g,'$1');
+  x=x.replace(/eau|au|o/g,'o').replace(/ai|ei|e[sztr]?$|é|è|ê/g,'e').replace(/ou/g,'u').replace(/(?:an|en|am|em)(?![aeiou])/g,'A').replace(/(?:in|un|im)(?![aeiou])/g,'I').replace(/(?:on|om)(?![aeiou])/g,'O');
+  x=x.replace(/h/g,'').replace(/([a-zA-Z])\1+/g,'$1').replace(/(.)e$/,'$1');
+  return x;
+}
+function matchPlayer(x,T,team,heard){
+  const all=[];for(const k of ['A','B'])for(const p of T[k].players)all.push({k,p,n:norm(p),f:phon(p)});
+  const so=soundsOf(T);
+  for(const w of [x,heard]){
+    const v=norm(w);if(!v)continue;
+    let hit=all.find(o=>o.n===v)||all.find(o=>v.split(' ').includes(o.n)||o.n.split(' ').includes(v));
+    if(!hit){const a=so.find(o=>norm(o.a)===v||v.split(' ').includes(norm(o.a)));if(a)hit=all.find(o=>o.p===a.p&&o.k===a.k)}
+    if(!hit){const f=phon(v);const c=all.filter(o=>o.f===f);hit=c.find(o=>o.k===team)||c[0]}
+    if(!hit){const f=phon(v);let best=null,bd=9;for(const o of all){const d=Math.min(lev(v,o.n),lev(f,o.f));const lim=o.n.length<=4?1:2;if(d<=lim&&(d<bd||(d===bd&&o.k===team))){best=o;bd=d}}hit=best}
+    if(hit)return hit;
+  }
+  return null;
 }
 function clean(raw,t){
   const types=SPORTS[M().sport].types.map(x=>x[0]),T=TM(),out=[];
@@ -499,10 +532,11 @@ function clean(raw,t){
     if(!r)continue;
     const type=matchType(r.type||r.action,types);if(!type)continue;
     let team=matchTeam(r.team||r.equipe,T),player=null;
-    const h=matchPlayer(r.player||r.joueur,T,team);
+    const heard=String(r.heard||r.entendu||'').slice(0,40)||null;
+    const h=matchPlayer(r.player||r.joueur,T,team,heard);
     if(h){player=h.p;team=h.k}
     if(!team)continue;
-    out.push({id:S.seq++,t,team,player,type,points:type==='panier'?Math.max(1,Math.min(3,+r.points||2)):undefined,note:String(r.note||'').slice(0,80)});
+    out.push({id:S.seq++,t,team,player,type,points:type==='panier'?Math.max(1,Math.min(3,+r.points||2)):undefined,note:String(r.note||'').slice(0,80),heard});
   }
   return {evs:out,seen:list.length};
 }
@@ -531,10 +565,12 @@ let rec=null,order=Promise.resolve(),pendingT=0;
 const HALLU=/sous-titr|amara|merci d'avoir regard|abonnez-vous|n'oubliez pas de/i;
 function setMic(on){const m=$('mic');m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);$('micLab').textContent=on?'J\'écoute… toucher pour arrêter':'Commencer à commenter'}
 function setPending(d){pendingT+=d;partial=pendingT>0?'(transcription en cours…)':'';renderTrans()}
+// Vocabulaire donné à la transcription : sport, équipes et prénoms écrits correctement.
+function transHint(){const T=TM(),sp=SPORTS[M().sport];return `Commentaire d'un match de ${sp.name} en cours d'EPS. ${T.A.name} : ${T.A.players.join(', ')}. ${T.B.name} : ${T.B.players.join(', ')}.`}
 function sendSegment(blob,type){
   if(blob.size<2000)return;
   setPending(1);
-  const p=api('/api/transcribe',blob,type).then(d=>d.text||'',err=>{$('micStatus').textContent=errMsg(err);return ''});
+  const p=api('/api/transcribe',blob,type,{'x-hint':encodeURIComponent(transHint())}).then(d=>d.text||'',err=>{$('micStatus').textContent=errMsg(err);return ''});
   order=order.then(()=>p).then(t=>{setPending(-1);t=t.trim();if(t&&!HALLU.test(t))addPhrase(t)});
 }
 function newRecorder(){
@@ -551,7 +587,7 @@ async function startRec(){
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     const ctx=new (window.AudioContext||window.webkitAudioContext)();const an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
     rec={stream,ctx,an,buf:new Float32Array(an.fftSize),noise:0.01,lastVoice:0};
-    newRecorder();setMic(true);$('micStatus').textContent='Micro ouvert. Commentez le match ; le texte arrive à chaque pause.';
+    newRecorder();setMic(true);keepAwake(true);$('micStatus').textContent='Micro ouvert. Commentez le match ; le texte arrive à chaque pause.';
     rec.iv=setInterval(()=>{
       an.getFloatTimeDomainData(rec.buf);let s=0;for(const v of rec.buf)s+=v*v;const rms=Math.sqrt(s/rec.buf.length);
       const thr=Math.max(0.02,rec.noise*3),t=Date.now(),dur=t-rec.segStart;
@@ -561,7 +597,27 @@ async function startRec(){
     },100);
   }catch(err){setMic(false);rec=null;$('micStatus').textContent=err&&err.name==='NotAllowedError'?'Micro refusé : autorisez-le dans le navigateur, ou écrivez les actions.':'Le micro n\'a pas démarré, réessayez.'}
 }
-function stopRec(){if(!rec)return;clearInterval(rec.iv);cut(rec.voiced,false);rec.stream.getTracks().forEach(t=>t.stop());rec.ctx.close().catch(()=>{});rec=null;setMic(false);$('micStatus').textContent='Micro coupé.'}
+/* ---------- écran allumé pendant le commentaire ---------- */
+// Sur téléphone, si l'écran se met en veille, le navigateur coupe le micro : on demande à l'écran de rester allumé.
+let wake=null,keepVid=null;
+async function keepAwake(on){
+  if(!on){try{wake&&await wake.release()}catch(e){}wake=null;if(keepVid){clearInterval(keepVid.iv);keepVid.pause();keepVid.remove();keepVid=null}return}
+  if('wakeLock' in navigator){try{wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>{wake=null});return}catch(e){}}
+  // Anciens navigateurs : une petite vidéo muette en boucle empêche aussi la mise en veille.
+  if(!keepVid){try{const c=document.createElement('canvas');c.width=c.height=2;const g=c.getContext('2d');const st=c.captureStream(1);
+    keepVid=document.createElement('video');keepVid.muted=true;keepVid.playsInline=true;keepVid.setAttribute('playsinline','');keepVid.loop=true;keepVid.srcObject=st;
+    keepVid.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0';document.body.appendChild(keepVid);
+    keepVid.iv=setInterval(()=>{g.fillStyle=Math.random()<.5?'#000':'#111';g.fillRect(0,0,2,2)},1000);await keepVid.play()}catch(e){}}
+}
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible'||!rec)return;
+  await keepAwake(true);
+  // Si le téléphone a coupé le micro pendant la veille, on le relance tout seul.
+  const dead=rec.stream.getAudioTracks().every(t=>t.readyState==='ended');
+  if(dead){stopRec();await startRec();$('micStatus').textContent='L\'écran s\'était éteint : le micro a été relancé. Ce qui a été dit pendant la veille n\'a pas été entendu.'}
+  else if(rec.ctx.state==='suspended')rec.ctx.resume().catch(()=>{});
+});
+function stopRec(){if(!rec)return;keepAwake(false);clearInterval(rec.iv);cut(rec.voiced,false);rec.stream.getTracks().forEach(t=>t.stop());rec.ctx.close().catch(()=>{});rec=null;setMic(false);$('micStatus').textContent='Micro coupé.'}
 $('mic').addEventListener('click',()=>{rec?stopRec():startRec()});
 
 /* ---------- stats ---------- */
