@@ -45,6 +45,10 @@ Si l'accès vous est refusé, l'adresse de contact est albert.api@numerique.gouv
 
 Astuce : ajoutez la page à l'écran d'accueil de la tablette pour l'ouvrir comme une application.
 
+**Prénoms rares** : dans la liste des élèves, ajoutez entre parenthèses comment le prénom se prononce ou comment l'IA l'écrit, par exemple `Kyliann (Kilian / Kilyan)`. Les prénoms des deux équipes sont aussi donnés à la transcription pour qu'elle les écrive correctement, et chaque correction de joueur dans la liste des actions est retenue pour la suite.
+
+**Écran allumé** : pendant que le micro écoute, l'application empêche l'écran de se mettre en veille (sinon le téléphone coupe le micro). Si l'écran s'éteint quand même, le micro redémarre tout seul au retour sur la page.
+
 ---
 
 ## Réglages facultatifs (variables Vercel)
@@ -61,4 +65,5 @@ Après avoir changé une variable, relancez un déploiement dans Vercel : **Depl
 - **« Code d'accès incorrect »** : le code tapé sur l'appareil n'est pas le même que `APP_CODE`.
 - **« La clé Albert n'est pas réglée »** : la variable `ALBERT_API_KEY` manque. Ajoutez-la, puis lancez un **Redeploy**.
 - **« Albert ne répond pas »** : Albert est peut-être saturé ou votre clé a expiré (une clé dure au plus 1 an). En attendant, ajoutez les actions avec **+ Ajouter**.
+- **L'écran s'éteint quand même** (vieux iPhone, mode économie d'énergie) : réglez la mise en veille automatique du téléphone sur « Jamais » pendant le cours, ou désactivez le mode économie d'énergie.
 - **Le texte arrive par phrases, pas mot à mot** : c'est normal. La voix est envoyée à chaque pause du commentateur.
