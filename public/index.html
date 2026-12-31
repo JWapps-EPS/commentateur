@@ -62,7 +62,7 @@ svg text{fill:var(--mut);font-size:12px}
 .chip.in{background:color-mix(in srgb,var(--c) 18%,var(--bg));border-color:var(--c)}
 [hidden]{display:none!important}
 @media print{nav,.top button,.clockb,.row button,#how,.hint{display:none}main.wrap{padding:0}.card{break-inside:avoid}section[hidden]{display:none!important}}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.toast{position:fixed;z-index:6;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
 .sports{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:22px}
 .sports button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;font-size:14px;line-height:1.15;background:var(--panel);border:2px solid transparent;border-radius:14px}
@@ -86,6 +86,7 @@ nav a[aria-current=page]{background:#fff;color:var(--board)}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .step button{border:0;border-radius:0;font-size:22px}
+.step #rand{font-size:16px;border-inline-start:1px solid var(--line)}
 .step output{min-width:2ch;text-align:center;font-weight:700;font-size:18px}
 .pool{border:2px dashed var(--line);border-radius:14px;padding:12px}
 .pool .to{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:8px}
@@ -197,14 +198,14 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
   <div class="block" id="teamBlock">
     <div class="row" style="justify-content:space-between">
       <h3 style="margin:0">Équipes</h3>
-      <div class="row">
-        <span class="step"><button id="nLess" aria-label="Moins d'équipes">−</button><output id="nRand">2</output><button id="nMore" aria-label="Plus d'équipes">+</button></span>
+      <div class="step" role="group" aria-label="Mélanger la classe en plusieurs équipes">
+        <button id="nLess" aria-label="Moins d'équipes">−</button><output id="nRand">2</output><button id="nMore" aria-label="Plus d'équipes">+</button>
         <button class="bi" id="rand"><svg class="ic"><use href="#i-mix"/></svg>Mélanger</button>
       </div>
     </div>
     <div class="pool" id="poolBox" style="margin-bottom:14px"><div class="to" id="poolTo"></div><div class="chips" id="pool"></div></div>
     <div class="grid2" id="teams"></div>
-    <button class="bi" id="addTeam" style="margin-top:12px"><svg class="ic"><use href="#i-plus"/></svg>Équipe</button>
+    <button class="bi" id="addTeam" style="margin-top:12px"><svg class="ic"><use href="#i-plus"/></svg>Ajouter une équipe à la main</button>
   </div>
   <div class="block" id="versusBlock"><h3>Qui joue ?</h3><div class="versus" id="versus"></div></div>
   <button class="pri go bi" id="toMatch"><svg class="ic"><use href="#i-play"/></svg>Jouer</button>
