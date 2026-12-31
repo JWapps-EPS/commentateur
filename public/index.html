@@ -31,45 +31,14 @@ header{background:var(--board);color:#fff}
 .side.r .tname{flex-direction:row-reverse}
 .sw{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #fff}
 .score{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(48px,11vw,96px);line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;text-align:center}
-.score small{display:block;font-size:15px;font-family:Barlow;font-weight:500;color:#b9bcc1;letter-spacing:0}
-.sport{color:#b9bcc1;font-size:14px}
-nav{display:flex;gap:6px;padding:0 0 12px;flex-wrap:wrap}
-nav a{color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
-nav a[aria-current=page]{background:#fff;color:var(--board)}
-main{padding:24px 0 48px}
+.score{display:flex;flex-direction:column;align-items:center}
+main.wrap{padding:24px 16px 48px}
 section[hidden]{display:none}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
 .card{background:var(--panel);border-radius:14px;padding:18px}
 label{display:block;font-weight:600;margin:10px 0 4px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hint{color:var(--mut);font-size:14px}
-.sports{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
-.sports button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.teamcard{border-top:8px solid var(--c)}
-input[type=color]{width:64px;padding:4px}
-.live{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px}
-@media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}}
-.mic{width:100%;min-height:120px;border-radius:18px;font-family:"Barlow Condensed";font-size:32px;background:var(--acc);border:0;color:#fff;display:flex;align-items:center;justify-content:center;gap:14px}
-.mic svg{width:42px;height:42px}
-.mic.on{background:#c0182d;animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(192,24,45,.18)}}
-@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
-.trans{margin-top:14px;min-height:180px;max-height:46vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px}
-.trans p{margin:0 0 8px}.trans .part{color:var(--mut);font-style:italic}
-.trans .wait{border-left:3px solid var(--acc);padding-left:8px}
-.status{font-size:14px;color:var(--mut);margin-top:8px;min-height:21px}
-.ev{display:grid;grid-template-columns:52px 10px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.ev .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
-.ev .bar{align-self:stretch;border-radius:4px}
-.ev .f{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.ev .f select{min-height:40px;padding:4px 8px}
-.ev .f input{width:64px;min-height:40px}
-.ev .note{flex-basis:100%;font-size:13px;color:var(--mut)}
-.ev button{min-height:40px;padding:0 12px}
-.ev.new{animation:flash 1.2s}
-@keyframes flash{from{background:color-mix(in srgb,var(--acc) 25%,transparent)}}
-.evlist{max-height:70vh;overflow:auto}
-.empty{color:var(--mut);padding:20px 0}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px 10px;align-items:center;font-variant-numeric:tabular-nums}
 .cmp .lab{text-align:center;font-size:14px;color:var(--mut);min-width:9em}
 .cmp .l,.cmp .r{display:flex;align-items:center;gap:8px}
@@ -88,143 +57,223 @@ td.pos{color:#1b7f3a}td.neg{color:#c62828}
 .vol{display:inline-block;width:70px;height:8px;background:#e6e6e6;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:6px}.vol i{display:block;height:100%}
 svg text{fill:var(--mut);font-size:12px}
 .sample{font-size:13px;color:var(--mut)}
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
-@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}}
-.clist{display:flex;flex-direction:column;gap:6px}
-.clist button{text-align:start;background:var(--bg)}
-.clist button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 4px 0 0 var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;border-radius:999px;background:var(--bg);font-weight:500}
 .chip.in{background:color-mix(in srgb,var(--c) 18%,var(--bg));border-color:var(--c)}
-.teamcard{cursor:pointer}
-.teamcard.act{outline:3px solid var(--c);outline-offset:2px}
-.setupbar{margin-bottom:20px}.setupbar .sports{margin-bottom:12px}
 [hidden]{display:none!important}
-@media print{header nav,.row button,#possNote,.hint{display:none}main{padding:0}.card{break-inside:avoid}section[hidden]{display:none!important}}
+@media print{nav,.top button,.clockb,.row button,#how,.hint{display:none}main.wrap{padding:0}.card{break-inside:avoid}section[hidden]{display:none!important}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
+.sports{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.sports button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;font-size:14px;line-height:1.15;background:var(--panel);border:2px solid transparent;border-radius:14px}
+.sports span{font-size:30px;line-height:1.2}
+.sports button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.bi{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.top .brand{font:700 24px/1 "Barlow Condensed",Barlow,sans-serif}
+.top .ib{background:none;border:0;color:#fff}
+nav{display:flex;gap:6px;margin-inline-start:auto}
+nav a{color:#fff;text-decoration:none;padding:8px 16px;border-radius:999px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;gap:8px;position:relative}
+nav a[aria-current=page]{background:#fff;color:var(--board)}
+.recording #n-match::after{content:"";position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff3347}
+.clockb{background:none;border:0;color:#d5d7da;font-size:18px;font-variant-numeric:tabular-nums;padding:0 10px}
+.clockb .ic{width:18px;height:18px}
+.block{margin-bottom:24px}
+.block>.row{margin-bottom:10px}
+.pill{border-radius:999px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step button{border:0;border-radius:0;font-size:22px}
+.step output{min-width:2ch;text-align:center;font-weight:700;font-size:18px}
+.pool{border:2px dashed var(--line);border-radius:14px;padding:12px}
+.pool .to{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);border:1px solid var(--line);flex:none;display:inline-block}
+.teamcard{border-top:8px solid var(--c);cursor:pointer;padding:12px 14px 14px}
+.teamcard.act{outline:3px solid var(--c);outline-offset:2px}
+.teamcard .row{flex-wrap:nowrap;margin-bottom:8px}
+.teamcard input:not([type]){flex:1;background:none;border-color:transparent;font-weight:700;font-size:20px;padding-inline:4px}
+.teamcard .ib{background:none;border:0;color:var(--mut)}
+input[type=color]{width:44px;padding:4px;flex:none}
+.versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;font-weight:600}
+.versus button{border:2px solid var(--c);min-height:56px;overflow-wrap:anywhere}
+.go{width:100%;min-height:60px;font-size:22px;border-radius:14px}
+button:disabled{opacity:.45;cursor:default}
+.live{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+@media(max-width:860px){.live{grid-template-columns:minmax(0,1fr);gap:16px}}
+.micbox{text-align:center}
+.mic{--lv:0;width:148px;height:148px;border-radius:50%;padding:0;background:var(--acc);border:0;color:#fff;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 22px/1 "Barlow Condensed",Barlow,sans-serif;margin:14px 0 18px;transition:box-shadow .12s}
+.mic svg{width:56px;height:56px}
+.mic.on{background:#c0182d;box-shadow:0 0 0 calc(4px + var(--lv)*18px) rgba(192,24,45,.22)}
+.status{font-size:16px;color:var(--mut);min-height:24px}
+.tools{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.tools button{flex:1 1 0;max-width:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:6px 4px;font-size:14px}
+.tools button[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}
+.trans{margin-top:12px;min-height:90px;max-height:34vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;text-align:start}
+.trans p{margin:0 0 8px}.trans .part{color:var(--mut);font-style:italic}
+.trans .wait{border-left:3px solid var(--acc);padding-left:8px}
+.ev{display:grid;grid-template-columns:44px 8px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:54px;padding:6px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:start;font-weight:400}
+.ev .t{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+.ev .bar{align-self:stretch;border-radius:4px}
+.ev .who{color:var(--acc);font-weight:700}
+.ev .ic{width:18px;height:18px;color:var(--mut)}
+.ev.new{animation:flash 1.2s}
+@keyframes flash{from{background:color-mix(in srgb,var(--acc) 25%,transparent)}}
+.evlist{max-height:70vh;overflow:auto}
+.empty{color:var(--mut);padding:16px 0;text-align:center;margin:0}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(560px,calc(100vw - 24px));max-height:88dvh;border-radius:18px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog .in{padding:18px}
+dialog .foot{display:flex;gap:10px;margin-top:18px}
+dialog .foot .pri{flex:1}
+dialog .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+dialog .head h3{margin:0}
+dialog .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+dialog .two>div{display:flex;flex-direction:column;gap:6px}
+.opt{min-height:44px;padding:4px 10px;background:var(--panel);border:2px solid transparent;font-weight:500;overflow-wrap:anywhere}
+.opt.tm{border-bottom-color:var(--c);font-weight:700}
+.opt[aria-pressed=true]{border-color:var(--c,var(--acc));background:color-mix(in srgb,var(--c,var(--acc)) 20%,var(--bg));font-weight:700}
+.danger{color:light-dark(#b3261e,#ff8a80)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:600}
+@media(max-width:760px){
+  nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--board);justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));margin:0}
+  nav a{flex:1;flex-direction:column;gap:2px;font-size:13px;justify-content:center;padding:6px;border-radius:12px}
+  main.wrap{padding:16px 16px 100px}
+  .board{padding:4px 0 8px}
+  .top{min-height:52px}
+  dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0}
+  .toast{bottom:90px}
+  html{scroll-padding-bottom:150px}
+  .go{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;box-shadow:0 0 0 8px var(--bg)}
+}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-stat" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-new" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-mix" viewBox="0 0 24 24"><path d="M3 7h4l9 10h5M3 17h4l3-3.3M13 10.3L16 7h5M18 4l3 3-3 3M18 14l3 3-3 3"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></symbol>
+</svg>
 <header>
   <div class="wrap">
-    <div class="board">
+    <div class="top">
+      <span class="brand" id="brand">Commentateur</span>
+      <nav aria-label="Écrans">
+        <a href="#equipes" id="n-equipes"><svg class="ic"><use href="#i-team"/></svg>Équipes</a>
+        <a href="#match" id="n-match"><svg class="ic"><use href="#i-mic"/></svg>Match</a>
+        <a href="#stats" id="n-stats"><svg class="ic"><use href="#i-stat"/></svg>Stats</a>
+      </nav>
+      <button class="ib" id="openSet" aria-label="Réglages" title="Réglages"><svg class="ic"><use href="#i-gear"/></svg></button>
+    </div>
+    <div class="board" id="board">
       <div class="side"><div class="tname"><span class="sw" id="swA"></span><span id="nameA">Équipe A</span></div></div>
-      <div class="score"><span id="score">0 – 0</span><small id="clock">00:00</small></div>
+      <div class="score"><span id="score">0 – 0</span><button class="clockb bi" id="clockBtn"><svg class="ic"><use id="clockIc" href="#i-play"/></svg><span id="clock">00:00</span></button></div>
       <div class="side r"><div class="tname"><span class="sw" id="swB"></span><span id="nameB">Équipe B</span></div></div>
     </div>
-    <div class="sport" id="sportLab"></div>
-    <nav aria-label="Étapes">
-      <a href="#classes" id="n-classes">1. Classes</a>
-      <a href="#equipes" id="n-equipes">2. Équipes</a>
-      <a href="#match" id="n-match">3. Commentaire</a>
-      <a href="#stats" id="n-stats">4. Statistiques</a>
-    </nav>
   </div>
 </header>
 
 <main class="wrap">
-<section id="v-classes" hidden>
-  <h2>Mes classes</h2>
-  <div class="split">
-    <div class="card">
-      <div class="clist" id="clist"></div>
-      <button class="pri" id="newClass" style="width:100%;margin-top:10px">+ Nouvelle classe</button>
-    </div>
-    <div class="card" id="cedit">
-      <label for="cName">Nom de la classe</label><input id="cName" style="width:100%" placeholder="Ex. 4e B">
-      <label for="cStud">Élèves (un prénom par ligne, ou collés depuis une liste)</label>
-      <textarea id="cStud" rows="14"></textarea>
-      <p class="hint">Prénom rare ? Ajoutez entre parenthèses comment il se prononce ou comment l'IA l'écrit, par exemple <b>Kyliann (Kilian / Kilyan)</b>. Quand vous corrigez un joueur dans la liste des actions, l'application retient aussi la confusion.</p>
-      <p class="hint" id="cCount"></p>
-      <div class="row"><button class="pri" id="toTeams">Faire les équipes de cette classe</button><button id="delClass">Supprimer la classe</button></div>
-    </div>
-  </div>
-  <div class="card" style="margin-top:20px">
-    <h3>Connexion à Albert</h3>
-    <p class="hint" style="margin-top:0">Si vous avez choisi un code d'accès lors de l'installation, tapez-le ici une fois par appareil.</p>
-    <form class="row" id="codeForm"><input id="code" type="password" placeholder="Code d'accès" autocomplete="off" style="flex:1 1 180px"><button type="submit">Enregistrer</button><button type="button" id="test">Tester la connexion</button></form>
-    <p class="status" id="testStatus"></p>
-  </div>
-</section>
-
 <section id="v-equipes" hidden>
-  <div class="row" style="justify-content:space-between;margin-bottom:14px">
-    <h2 style="margin:0">Équipes de la classe</h2>
-    <select id="tClass" aria-label="Classe"></select>
+  <div class="sports" id="sports" role="group" aria-label="Sport"></div>
+  <div class="block">
+    <h3>Classe</h3>
+    <div class="chips" id="clist"></div>
   </div>
-  <div class="row" style="margin-bottom:16px">
-    <button id="addTeam">+ Ajouter une équipe</button>
-    <span class="row" style="gap:6px">Répartir au hasard en <input id="nRand" type="number" min="2" max="8" value="2" style="width:70px" aria-label="Nombre d'équipes"> équipes <button id="rand">Répartir</button></span>
+  <div class="block" id="teamBlock">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">Équipes</h3>
+      <div class="row">
+        <span class="step"><button id="nLess" aria-label="Moins d'équipes">−</button><output id="nRand">2</output><button id="nMore" aria-label="Plus d'équipes">+</button></span>
+        <button class="bi" id="rand"><svg class="ic"><use href="#i-mix"/></svg>Mélanger</button>
+      </div>
+    </div>
+    <div class="pool" id="poolBox" style="margin-bottom:14px"><div class="to" id="poolTo"></div><div class="chips" id="pool"></div></div>
+    <div class="grid2" id="teams"></div>
+    <button class="bi" id="addTeam" style="margin-top:12px"><svg class="ic"><use href="#i-plus"/></svg>Équipe</button>
   </div>
-  <div class="card" style="margin-bottom:16px">
-    <h3>Élèves sans équipe</h3>
-    <p class="hint" id="poolHint" style="margin-top:0"></p>
-    <div class="chips" id="pool"></div>
-  </div>
-  <div class="grid2" id="teams"></div>
-  <div class="row" style="margin-top:20px"><button class="pri" id="toMatch">Choisir le match à commenter</button></div>
+  <div class="block" id="versusBlock"><h3>Qui joue ?</h3><div class="versus" id="versus"></div></div>
+  <button class="pri go bi" id="toMatch"><svg class="ic"><use href="#i-play"/></svg>Jouer</button>
 </section>
 
 <section id="v-match" hidden>
-  <div class="card setupbar">
-    <div class="sports" id="sports"></div>
-    <div class="row">
-      <label for="mA" style="margin:0">Match :</label>
-      <select id="mA" aria-label="Première équipe"></select><span>contre</span><select id="mB" aria-label="Deuxième équipe"></select>
-    </div>
-    <p class="hint" id="mHint" style="margin:6px 0 0"></p>
-  </div>
   <div class="live">
-    <div>
-      <button class="mic" id="mic" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLab">Commencer à commenter</span></button>
-      <div class="status" id="micStatus"></div>
-      <div class="trans" id="trans" aria-live="polite"><p class="part">Le commentaire apparaîtra ici. Parlez normalement, sans mots imposés : « Léa récupère, elle file au panier, deux points ! »</p></div>
-      <form class="row" id="typed" style="margin-top:12px">
-        <input id="typedIn" placeholder="Ou écrivez une action…" style="flex:1 1 200px" autocomplete="off">
-        <button type="submit">Envoyer</button>
-      </form>
-      <div class="row" style="margin-top:12px">
-        <button id="clockBtn">Démarrer le chrono</button>
-        <button id="reset">Nouveau match</button>
+    <div class="micbox">
+      <button class="mic" id="mic" aria-pressed="false"><svg class="ic"><use id="micIc" href="#i-mic"/></svg><span id="micLab">Commenter</span></button>
+      <div class="status" id="micStatus" role="status"></div>
+      <div class="tools">
+        <button id="textBtn" aria-expanded="false" aria-controls="textBox"><svg class="ic"><use href="#i-text"/></svg>Texte</button>
+        <button id="addEv"><svg class="ic"><use href="#i-plus"/></svg>Action</button>
+        <button id="reset"><svg class="ic"><use href="#i-new"/></svg>Nouveau match</button>
+      </div>
+      <div id="textBox" hidden>
+        <div class="trans" id="trans"></div>
+        <form class="row" id="typed" style="margin-top:10px;flex-wrap:nowrap">
+          <input id="typedIn" placeholder="Écrire une action…" aria-label="Écrire une action" style="flex:1" autocomplete="off">
+          <button type="submit">OK</button>
+        </form>
       </div>
     </div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px">
-        <h3 style="margin:0">Actions comprises</h3>
-        <button id="addEv">+ Ajouter</button>
-      </div>
-      <p class="hint" style="margin:0 0 6px">Albert lit le commentaire et note les actions. Corrigez un prénom ou une action d'un geste, ou supprimez-la.</p>
-      <div class="evlist" id="evlist"></div>
-    </div>
+    <div class="evlist" id="evlist"></div>
   </div>
 </section>
 
 <section id="v-stats" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:12px">
-    <h2 style="margin:0" id="statTitle">Statistiques du match</h2>
-    <div class="row"><button id="copy">Copier le bilan</button><button id="dl">Télécharger (tableur)</button><button id="print">Imprimer</button></div>
+    <h2 style="margin:0" id="statTitle">Statistiques</h2>
+    <div class="row"><button class="ib" id="copy" aria-label="Copier le bilan" title="Copier le bilan"><svg class="ic"><use href="#i-copy"/></svg></button><button class="ib" id="dl" aria-label="Télécharger pour tableur" title="Télécharger pour tableur"><svg class="ic"><use href="#i-dl"/></svg></button><button class="ib" id="print" aria-label="Imprimer" title="Imprimer"><svg class="ic"><use href="#i-print"/></svg></button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
-    <div class="card"><h3>Comparaison des équipes</h3><div class="cmp" id="cmp"></div></div>
-    <div class="card"><h3>Évolution du score</h3><svg id="chart" width="100%" height="240" role="img" aria-label="Évolution du score"></svg></div>
+    <div class="card"><h3>Équipes</h3><div class="cmp" id="cmp"></div></div>
+    <div class="card"><h3>Score</h3><svg id="chart" width="100%" height="240" role="img" aria-label="Évolution du score"></svg></div>
   </div>
   <div id="players"></div>
-  <p class="hint" id="possNote"></p>
+  <details id="how"><summary>Comment c'est calculé ?</summary><p class="hint" id="statNote"></p><p class="hint" id="possNote"></p></details>
 </section>
 </main>
+
+<dialog id="classDlg" aria-label="Classe"><div class="in">
+  <div class="head"><input id="cName" aria-label="Nom de la classe" placeholder="Nom (ex. 4e B)" style="flex:1;font-weight:700"><button class="ib" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <label for="cStud">Élèves <span class="hint" id="cCount"></span></label>
+  <textarea id="cStud" rows="10" placeholder="Un prénom par ligne"></textarea>
+  <details><summary>Prénom mal reconnu ?</summary><p class="hint" style="margin-top:0">Ajoutez sa prononciation entre parenthèses : <b>Kyliann (Kilian)</b></p></details>
+  <div class="foot"><button class="danger" id="delClass">Supprimer</button><button class="pri" data-close>OK</button></div>
+</div></dialog>
+
+<dialog id="setDlg" aria-label="Réglages"><div class="in">
+  <div class="head"><h3>Réglages</h3><button class="ib" data-close aria-label="Fermer"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <form class="row" id="codeForm" style="flex-wrap:nowrap"><input id="code" type="password" placeholder="Code d'accès" aria-label="Code d'accès" autocomplete="off" style="flex:1"><button type="submit" class="pri">OK</button></form>
+  <button id="test" style="width:100%;margin-top:10px">Tester la connexion</button>
+  <p class="status" id="testStatus" role="status"></p>
+</div></dialog>
+
+<dialog id="sheet"><div class="in" id="sheetIn"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 {
 const SPORTS={
-  basket:{name:'Basket',score:'Points',types:[['panier','Panier marqué'],['tir_rate','Tir raté'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['rebond','Rebond'],['faute','Faute']]},
-  handball:{name:'Handball',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['exclusion','Exclusion 2 min']]},
-  foot:{name:'Football',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['carton','Carton (jaune ou rouge)']]},
-  ultimate:{name:'Ultimate',score:'Points',types:[['but','Point marqué'],['passe_decisive','Passe décisive'],['perte_balle','Perte du disque'],['recuperation','Interception / défense'],['faute','Faute']],
+  basket:{icon:'🏀',name:'Basket',score:'Points',types:[['panier','Panier marqué'],['tir_rate','Tir raté'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['rebond','Rebond'],['faute','Faute']]},
+  handball:{icon:'🤾',short:'Hand',name:'Handball',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['exclusion','Exclusion 2 min']]},
+  foot:{icon:'⚽',short:'Foot',name:'Football',score:'Buts',types:[['but','But'],['tir_rate','Tir raté'],['arret','Arrêt du gardien'],['passe_decisive','Passe décisive'],['perte_balle','Perte de balle'],['recuperation','Récupération / interception'],['faute','Faute'],['carton','Carton (jaune ou rouge)']]},
+  ultimate:{icon:'🥏',name:'Ultimate',score:'Points',types:[['but','Point marqué'],['passe_decisive','Passe décisive'],['perte_balle','Perte du disque'],['recuperation','Interception / défense'],['faute','Faute']],
     defs:{but:'le joueur attrape le disque dans la zone d\'en-but adverse : son équipe marque 1 point',passe_decisive:'la passe attrapée dans la zone d\'en-but qui donne le point',perte_balle:'le joueur perd le disque : passe ratée, disque tombé, sorti du terrain, intercepté, compte de 10 secondes atteint',recuperation:'le joueur récupère le disque : interception, défense qui fait tomber le disque (block)',faute:'le joueur commet une faute (contact, marcher)'}},
-  tt:{name:'Tennis de table',score:'Points',types:[['point','Point gagné'],['coup_gagnant','Coup gagnant'],['ace','Service gagnant'],['faute_directe','Faute directe'],['faute_service','Faute de service']]}
+  tt:{icon:'🏓',short:'Ping-pong',name:'Tennis de table',score:'Points',types:[['point','Point gagné'],['coup_gagnant','Coup gagnant'],['ace','Service gagnant'],['faute_directe','Faute directe'],['faute_service','Faute de service']]}
 };
 const DEFS={
   panier:'le joueur marque un panier (points = 1 pour lancer franc, 2 par défaut, 3 pour un tir à 3 points)',
@@ -295,7 +344,13 @@ function parseStudents(t){
 }
 const parseList=t=>{const seen=new Set();return t.split(/[\n;,\t]+/).map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()))};
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2600)}
-function armed(b,label,ask,fn){if(b.dataset.arm){delete b.dataset.arm;b.textContent=label;fn();return}b.dataset.arm=1;b.textContent=ask;setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=label}},3500)}
+/* ---------- fenêtres ---------- */
+const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
+let sheetClick=null;
+function openSheet(html,onClick){$('sheetIn').innerHTML=html;sheetClick=onClick;if(!$('sheet').open)$('sheet').showModal()}
+$('sheetIn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('x' in b.dataset){$('sheet').close();return}sheetClick&&sheetClick(b)});
+for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+function ask(title,text,label,fn){openSheet(`<h3>${esc(title)}</h3>${text?`<p style="margin:0">${esc(text)}</p>`:''}<div class="foot"><button data-x>Annuler</button><button class="pri" data-yes>${esc(label)}</button></div>`,()=>{$('sheet').close();fn()})}
 
 /* ---------- score / board ---------- */
 function scoreOf(evs){const s={A:0,B:0};for(const e of evs){if(!e.team)continue;if(TEAM_PTS[e.type])s[e.team]+=e.type==='panier'?(+e.points||2):1;if(OPP_PTS[e.type])s[other(e.team)]+=1}return s}
@@ -305,129 +360,170 @@ function renderBoard(){
   $('swA').style.background=T.A.color;$('swB').style.background=T.B.color;
   const s=scoreOf(M().events);$('score').textContent=s.A+' – '+s.B;
   const c=S.teams.find(t=>t.id===M().a);const cl=c&&S.classes.find(x=>x.id===c.classId);
-  $('sportLab').textContent=SPORTS[M().sport].name+(cl?' · '+cl.name:'');
+  $('brand').textContent=$('v-equipes').hidden?SPORTS[M().sport].icon+' '+(cl?cl.name:SPORTS[M().sport].name):'Commentateur';
 }
 setInterval(()=>{$('clock').textContent=fmt(now())},500);
 
+/* ---------- choix du match ---------- */
+// Les deux équipes prévues : celles du match si elles touchent la classe affichée, sinon les premières de la classe.
+function pair(){
+  const c=cls(),m=M(),ts=classTeams(),A=S.teams.find(t=>t.id===m.a),B=S.teams.find(t=>t.id===m.b),mine=t=>!!(t&&c&&t.classId===c.id);
+  if(A&&B&&A!==B&&(mine(A)||mine(B)))return [A.id,B.id];
+  const a=mine(A)?A:ts.find(t=>!mine(B)||t!==B),b=mine(B)&&B!==a?B:ts.find(t=>t!==a);
+  return [a?a.id:null,b?b.id:null];
+}
+function resetMatch(p){const m=M();queue=[];S.match=newMatch(p.sport||m.sport,p.a,p.b);save();renderAll();renderClock();renderTrans();$('micStatus').textContent=''}
+// Change le sport ou les équipes ; si des actions sont déjà notées, c'est un nouveau match (après confirmation).
+function setMatch(p,then){
+  const m=M(),n={sport:m.sport,a:m.a,b:m.b,...p},done=()=>{renderPrep();then&&then()};
+  if(n.sport===m.sport&&n.a===m.a&&n.b===m.b){done();return}
+  if(m.events.length)ask('Nouveau match ?','Les actions du match en cours seront effacées.','Nouveau match',()=>{resetMatch(n);done()});
+  else{Object.assign(m,n);save();renderAll();done()}
+}
+function renderPrep(){
+  if(!M().events.length){const [a,b]=pair();if(a!==M().a||b!==M().b){M().a=a;M().b=b;save()}}
+  $('sports').innerHTML=Object.entries(SPORTS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===M().sport}"><span aria-hidden="true">${v.icon}</span>${v.short||v.name}</button>`).join('');
+  const c=cls();
+  $('clist').innerHTML=S.classes.map(x=>`<button class="pill" data-c="${x.id}" aria-pressed="${x===c}">${esc(x.name||'Sans nom')}</button>`).join('')+(c?`<button class="ib" data-edit aria-label="Modifier la classe" title="Modifier la classe">${ic('pen')}</button>`:'')+`<button class="${c?'ib':'pri bi'}" data-new aria-label="Nouvelle classe" title="Nouvelle classe">${ic('plus')}${c?'':'Nouvelle classe'}</button>`;
+  renderTeams();renderBoard();
+}
+$('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMatch({sport:b.dataset.s})});
+function renderVersus(){
+  const p=pair(),ok=!!(p[0]&&p[1]);
+  $('toMatch').disabled=!ok;$('versusBlock').hidden=S.teams.length<3||!ok;
+  if(!ok)return;
+  const b=i=>{const t=S.teams.find(x=>x.id===p[i]);return `<button data-i="${i}" style="--c:${esc(t.color)}">${esc(t.name)}</button>`};
+  $('versus').innerHTML=b(0)+'<span>contre</span>'+b(1);
+}
+$('versus').addEventListener('click',e=>{
+  const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i,p=pair(),c=cls();
+  const groups=[c,...S.classes.filter(x=>x!==c)].map(x=>[x,S.teams.filter(t=>t.classId===x.id)]).filter(g=>g[1].length);
+  openSheet(groups.map(([x,ts])=>`<h3>${esc(x.name)}</h3><div class="chips" style="margin-bottom:16px">${ts.map(t=>`<button class="opt" data-id="${t.id}" aria-pressed="${t.id===p[i]}" style="--c:${esc(t.color)}"><span class="dot"></span> ${esc(t.name)}</button>`).join('')}</div>`).join(''),
+    o=>{const id=+o.dataset.id,q=p.slice();if(id===q[1-i])q[1-i]=q[i];q[i]=id;$('sheet').close();setMatch({a:q[0],b:q[1]})});
+});
+$('toMatch').addEventListener('click',()=>{const [a,b]=pair();setMatch({a,b},()=>{location.hash='match'})});
+
 /* ---------- classes ---------- */
-function renderClasses(){
-  $('clist').innerHTML=S.classes.map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===S.cur}">${esc(c.name||'Sans nom')}<span class="hint"> · ${c.students.length} élèves</span></button>`).join('')||'<p class="empty">Aucune classe.</p>';
-  const c=cls();$('cedit').hidden=!c;if(!c)return;
+function renderClass(){
+  const c=cls();if(!c)return;
   if(document.activeElement!==$('cName'))$('cName').value=c.name;
   if(document.activeElement!==$('cStud'))$('cStud').value=c.students.map(n=>{const a=(c.sounds||{})[n];return a&&a.length?n+' ('+a.join(' / ')+')':n}).join('\n');
-  $('cCount').textContent=c.students.length+' élève'+(c.students.length>1?'s':'');
+  $('cCount').textContent=c.students.length?'('+c.students.length+')':'';
 }
-$('clist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cur=+b.dataset.c;save();renderClasses()});
-$('newClass').addEventListener('click',()=>{const c={id:S.seq++,name:'Nouvelle classe',students:[]};S.classes.push(c);S.cur=c.id;save();renderClasses();$('cName').focus();$('cName').select()});
-$('cName').addEventListener('input',e=>{cls().name=e.target.value;save();renderClasses()});
-$('cStud').addEventListener('input',e=>{const c=cls(),r=parseStudents(e.target.value);c.students=r.students;c.sounds=r.sounds;save();renderClasses()});
-$('cStud').addEventListener('blur',renderClasses);
-$('toTeams').addEventListener('click',()=>{location.hash='equipes'});
-$('delClass').addEventListener('click',e=>armed(e.currentTarget,'Supprimer la classe','Confirmer la suppression ?',()=>{const id=cls().id;S.classes=S.classes.filter(c=>c.id!==id);S.teams=S.teams.filter(t=>t.classId!==id);S.cur=S.classes[0]?.id||null;save();renderClasses();toast('Classe supprimée')}));
+$('clist').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){S.cur=+b.dataset.c;save();renderPrep();return}
+  if('new' in b.dataset){const c={id:S.seq++,name:'',students:[]};S.classes.push(c);S.cur=c.id;save()}
+  renderClass();$('classDlg').showModal();if(!cls().name)$('cName').focus();
+});
+$('cName').addEventListener('input',e=>{cls().name=e.target.value;save()});
+$('cStud').addEventListener('input',e=>{const c=cls(),r=parseStudents(e.target.value);c.students=r.students;c.sounds=r.sounds;save();renderClass()});
+$('cStud').addEventListener('blur',renderClass);
+$('classDlg').addEventListener('close',()=>{const c=cls();
+  if(c&&!c.name.trim()){if(c.students.length)c.name='Ma classe';else if(!classTeams().length){S.classes=S.classes.filter(x=>x!==c);S.cur=S.classes[0]?.id||null}}
+  save();renderPrep()});
+$('delClass').addEventListener('click',()=>ask('Supprimer la classe ?','Ses équipes seront supprimées aussi.','Supprimer',()=>{const id=cls().id;S.classes=S.classes.filter(c=>c.id!==id);S.teams=S.teams.filter(t=>t.classId!==id);S.cur=S.classes[0]?.id||null;save();$('classDlg').close()}));
 
 /* ---------- teams ---------- */
-let activeTeam=null;
+let activeTeam=null,nTeams=2;
 function renderTeams(){
-  const c=cls();
-  $('tClass').innerHTML=S.classes.map(x=>`<option value="${x.id}"${c&&x.id===c.id?' selected':''}>${esc(x.name)}</option>`).join('');
-  if(!c){$('teams').innerHTML='<p class="empty">Créez d\'abord une classe.</p>';$('pool').innerHTML='';return}
+  const c=cls();$('teamBlock').hidden=!c||!c.students.length&&!classTeams().length;renderVersus();if(!c)return;
   const ts=classTeams();if(!ts.find(t=>t.id===activeTeam))activeTeam=ts[0]?.id??null;
   const used=new Set(ts.flatMap(t=>t.players));
   const free=c.students.filter(s=>!used.has(s));
   const at=ts.find(t=>t.id===activeTeam);
-  $('poolHint').textContent=at?`Touchez un prénom pour l'ajouter à « ${at.name} » (l'équipe encadrée). Touchez une autre équipe pour la sélectionner.`:'Ajoutez une équipe pour y placer les élèves.';
-  $('pool').innerHTML=free.map(s=>`<button class="chip" data-add="${esc(s)}">${esc(s)}</button>`).join('')||'<span class="hint">Tous les élèves sont dans une équipe.</span>';
-  $('teams').innerHTML=ts.map(t=>`<div class="card teamcard${t.id===activeTeam?' act':''}" data-t="${t.id}" style="--c:${esc(t.color)}">
-    <div class="row"><input data-k="name" value="${esc(t.name)}" aria-label="Nom de l'équipe" style="flex:1 1 140px"><input type="color" data-k="color" value="${esc(t.color)}" aria-label="Couleur"><button data-delt aria-label="Supprimer l'équipe">✕</button></div>
-    <div class="chips" style="margin-top:10px">${t.players.map(p=>`<button class="chip in" data-rm="${esc(p)}" aria-label="Retirer ${esc(p)}">${esc(p)} ✕</button>`).join('')||'<span class="hint">Aucun joueur. Sélectionnez cette équipe puis touchez des prénoms.</span>'}</div>
-  </div>`).join('')||'<p class="empty">Pas encore d\'équipe pour cette classe.</p>';
+  $('nRand').textContent=nTeams;
+  $('poolBox').hidden=!free.length;
+  $('poolTo').innerHTML=at?`Ajouter à <span class="dot" style="--c:${esc(at.color)}"></span> ${esc(at.name)}`:'Sans équipe';
+  $('pool').innerHTML=free.map(s=>`<button class="chip" data-add="${esc(s)}">${esc(s)}</button>`).join('');
+  $('teams').innerHTML=ts.map(t=>`<div class="card teamcard${t.id===activeTeam&&free.length?' act':''}" data-t="${t.id}" style="--c:${esc(t.color)}">
+    <div class="row"><input type="color" data-k="color" value="${esc(t.color)}" aria-label="Couleur"><input data-k="name" value="${esc(t.name)}" aria-label="Nom de l'équipe"><button class="ib" data-delt aria-label="Supprimer l'équipe">${ic('x')}</button></div>
+    <div class="chips">${t.players.map(p=>`<button class="chip in" data-rm="${esc(p)}" aria-label="Retirer ${esc(p)}">${esc(p)}</button>`).join('')}</div>
+  </div>`).join('');
 }
-$('tClass').addEventListener('change',e=>{S.cur=+e.target.value;save();renderTeams()});
-$('pool').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const t=S.teams.find(x=>x.id===activeTeam);if(!t){toast('Ajoutez d\'abord une équipe');return}t.players.push(b.dataset.add);save();renderTeams();renderBoard()});
+$('pool').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;let t=S.teams.find(x=>x.id===activeTeam);if(!t)t=addTeam();t.players.push(b.dataset.add);save();renderPrep()});
 $('teams').addEventListener('click',e=>{
-  const card=e.target.closest('[data-t]');if(!card)return;const t=S.teams.find(x=>x.id==card.dataset.t);
+  const card=e.target.closest('[data-t]');if(!card)return;const t=S.teams.find(x=>x.id==card.dataset.t);if(!t)return;
   const rm=e.target.closest('[data-rm]');
-  if(rm){t.players=t.players.filter(p=>p!==rm.dataset.rm);save();renderTeams();renderBoard();return}
-  if(e.target.closest('[data-delt]')){armed(e.target.closest('[data-delt]'),'✕','Supprimer ?',()=>{S.teams=S.teams.filter(x=>x.id!==t.id);save();renderTeams();renderBoard()});return}
-  if(activeTeam!==t.id&&!e.target.closest('input')){activeTeam=t.id;renderTeams()}else activeTeam=t.id;
-  document.querySelectorAll('#teams .teamcard').forEach(c=>c.classList.toggle('act',c.dataset.t==activeTeam));
+  if(rm){t.players=t.players.filter(p=>p!==rm.dataset.rm);activeTeam=classTeams().find(x=>x.id!==t.id)?.id??t.id;save();renderPrep();return}
+  if(e.target.closest('[data-delt]')){const go=()=>{S.teams=S.teams.filter(x=>x.id!==t.id);save();renderPrep()};if(t.players.length)ask(`Supprimer « ${t.name} » ?`,'','Supprimer',go);else go();return}
+  if(activeTeam===t.id)return;activeTeam=t.id;
+  if(e.target.closest('input')){document.querySelectorAll('#teams .teamcard').forEach(c=>c.classList.toggle('act',c.dataset.t==activeTeam&&!$('poolBox').hidden));$('poolTo').innerHTML=`Ajouter à <span class="dot" style="--c:${esc(t.color)}"></span> ${esc(t.name)}`}
+  else renderTeams();
 });
-$('teams').addEventListener('input',e=>{const card=e.target.closest('[data-t]');const k=e.target.dataset.k;if(!card||!k)return;const t=S.teams.find(x=>x.id==card.dataset.t);t[k]=e.target.value;if(k==='color')card.style.setProperty('--c',t.color);save();renderBoard()});
-$('teams').addEventListener('change',e=>{if(e.target.dataset.k==='name')renderTeams()});
-function addTeam(players){const c=cls();if(!c)return;const n=classTeams().length;const [col,cn]=COLORS[n%8];const t={id:S.seq++,classId:c.id,name:'Les '+cn.charAt(0).toUpperCase()+cn.slice(1)+'s',color:col,players:players||[]};S.teams.push(t);activeTeam=t.id;return t}
-$('addTeam').addEventListener('click',()=>{if(!cls()){toast('Créez d\'abord une classe');return}addTeam();save();renderTeams()});
-$('rand').addEventListener('click',e=>{
-  const c=cls();if(!c||!c.students.length){toast('La classe n\'a pas encore d\'élèves');return}
-  const go=()=>{const n=Math.max(2,Math.min(8,+$('nRand').value||2));const st=c.students.slice();for(let i=st.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st[i],st[j]]=[st[j],st[i]]}
-    S.teams=S.teams.filter(t=>t.classId!==c.id);const ts=[];for(let i=0;i<n;i++)ts.push(addTeam([]));st.forEach((s,i)=>ts[i%n].players.push(s));activeTeam=ts[0].id;save();renderTeams();toast(n+' équipes créées au hasard')};
-  if(classTeams().some(t=>t.players.length))armed(e.currentTarget,'Répartir','Remplacer les équipes ?',go);else go();
+$('teams').addEventListener('input',e=>{const card=e.target.closest('[data-t]');const k=e.target.dataset.k;if(!card||!k)return;const t=S.teams.find(x=>x.id==card.dataset.t);t[k]=e.target.value;if(k==='color')card.style.setProperty('--c',t.color);save();renderBoard();renderVersus()});
+function addTeam(){const c=cls();if(!c)return;const taken=new Set(classTeams().map(t=>t.color));const [col,cn]=COLORS.slice(0,8).find(x=>!taken.has(x[0]))||COLORS[classTeams().length%8];const t={id:S.seq++,classId:c.id,name:'Les '+cn.charAt(0).toUpperCase()+cn.slice(1)+'s',color:col,players:[]};S.teams.push(t);activeTeam=t.id;return t}
+$('addTeam').addEventListener('click',()=>{addTeam();save();renderPrep()});
+$('nLess').addEventListener('click',()=>{nTeams=Math.max(2,nTeams-1);$('nRand').textContent=nTeams});
+$('nMore').addEventListener('click',()=>{nTeams=Math.min(8,nTeams+1);$('nRand').textContent=nTeams});
+$('rand').addEventListener('click',()=>{
+  const c=cls();if(!c||!c.students.length)return;
+  const playing=M().events.length&&classTeams().some(t=>t.id===M().a||t.id===M().b);
+  const go=()=>{const st=c.students.slice();for(let i=st.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st[i],st[j]]=[st[j],st[i]]}
+    S.teams=S.teams.filter(t=>t.classId!==c.id);const ts=[];for(let i=0;i<nTeams;i++)ts.push(addTeam());st.forEach((s,i)=>ts[i%nTeams].players.push(s));activeTeam=ts[0].id;
+    if(playing)resetMatch({a:ts[0].id,b:ts[1].id});save();renderPrep()};
+  if(classTeams().some(t=>t.players.length))ask('Refaire les équipes ?',playing?'Le match en cours sera effacé.':'',`Mélanger en ${nTeams}`,go);else go();
 });
-$('toMatch').addEventListener('click',()=>{const ts=classTeams();if(ts.length>=2&&!M().events.length&&!ts.find(t=>t.id===M().a)){M().a=ts[0].id;M().b=ts[1].id;save()}location.hash='match'});
-
-/* ---------- match setup ---------- */
-function renderMatchSetup(){
-  $('sports').innerHTML=Object.entries(SPORTS).map(([k,v])=>`<button data-s="${k}" aria-pressed="${k===M().sport}">${v.name}</button>`).join('');
-  const opts=sel=>S.classes.map(c=>{const ts=S.teams.filter(t=>t.classId===c.id);return ts.length?`<optgroup label="${esc(c.name)}">${ts.map(t=>`<option value="${t.id}"${t.id===sel?' selected':''}>${esc(t.name)} (${t.players.length})</option>`).join('')}</optgroup>`:''}).join('');
-  $('mA').innerHTML='<option value="">— choisir —</option>'+opts(M().a);$('mB').innerHTML='<option value="">— choisir —</option>'+opts(M().b);
-  const T=TM();
-  $('mHint').textContent=!M().a||!M().b?'Choisissez les deux équipes qui jouent : Albert ne reconnaîtra que leurs joueurs.':M().a===M().b?'Les deux équipes sont identiques, choisissez-en une autre.':`Joueurs reconnus : ${T.A.players.join(', ')||'aucun'} contre ${T.B.players.join(', ')||'aucun'}.`;
-}
-$('sports').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;M().sport=b.dataset.s;save();renderMatchSetup();renderAll()});
-for(const [id,k] of [['mA','a'],['mB','b']])$(id).addEventListener('change',e=>{M()[k]=+e.target.value||null;save();renderMatchSetup();renderAll()});
 
 /* ---------- events list ---------- */
 function evRow(e,isNew){
-  const T=TM();
-  const pl=(e.team?T[e.team].players:[]).map(p=>`<option${p===e.player?' selected':''}>${esc(p)}</option>`).join('');
-  const ty=SPORTS[M().sport].types.map(([k,l])=>`<option value="${k}"${k===e.type?' selected':''}>${esc(l)}</option>`).join('');
-  return `<div class="ev${isNew?' new':''}" data-id="${e.id}">
-    <span class="t">${fmt(e.t||0)}</span>
-    <span class="bar" style="background:${e.team?esc(T[e.team].color):'var(--line)'}"></span>
-    <div class="f">
-      <select data-k="team" aria-label="Équipe"><option value="A"${e.team==='A'?' selected':''}>${esc(T.A.name)}</option><option value="B"${e.team==='B'?' selected':''}>${esc(T.B.name)}</option></select>
-      <select data-k="player" aria-label="Joueur"><option value="">— joueur ?</option>${pl}</select>
-      <select data-k="type" aria-label="Action">${ty}</select>
-      ${e.type==='panier'?`<input data-k="points" type="number" min="1" max="3" value="${+e.points||2}" aria-label="Points">`:''}
-      ${e.note?`<span class="note">« ${esc(e.note)} »</span>`:''}
-    </div>
-    <button data-del aria-label="Supprimer l'action">✕</button>
-  </div>`;
+  const T=TM(),t=e.team?T[e.team]:null;
+  return `<button class="ev${isNew?' new':''}" data-id="${e.id}">
+    <span class="t">${fmt(e.t||0)}</span><span class="bar" style="background:${t?esc(t.color):'var(--line)'}"></span>
+    <span>${e.player?`<b>${esc(e.player)}</b>`:`${esc(t?t.name:'')} <span class="who">Qui ?</span>`} · ${esc(typeLab(e.type))}${e.type==='panier'?' +'+(+e.points||2):''}</span>${ic('pen')}
+  </button>`;
 }
 let lastNew=new Set();
 function renderEvents(){
   const ev=M().events;
-  $('evlist').innerHTML=ev.length?ev.slice().reverse().map(e=>evRow(e,lastNew.has(e.id))).join(''):'<p class="empty">Aucune action pour l\'instant.</p>';
+  $('evlist').innerHTML=ev.length?ev.slice().reverse().map(e=>evRow(e,lastNew.has(e.id))).join(''):'<p class="empty">Les actions s\'affichent ici</p>';
   lastNew=new Set();
 }
-$('evlist').addEventListener('change',e=>{
-  const row=e.target.closest('.ev');if(!row)return;const ev=M().events.find(x=>x.id==row.dataset.id);if(!ev)return;
-  const k=e.target.dataset.k;let v=e.target.value;
-  if(k==='points')v=Math.max(1,Math.min(3,+v||2));
-  if(k==='player')v=v||null;
-  if(k==='player'&&v&&ev.heard&&learnSound(ev.team,v,ev.heard))toast(`Retenu : « ${ev.heard} » = ${v}`);
-  ev[k]=v;if(k==='team')ev.player=null;if(k==='type'&&v==='panier'&&!ev.points)ev.points=2;
-  save();renderAll();
-});
-$('evlist').addEventListener('click',e=>{
-  if(!e.target.closest('[data-del]'))return;const id=e.target.closest('.ev').dataset.id;
-  M().events=M().events.filter(x=>x.id!=id);save();renderAll();toast('Action supprimée');
-});
-$('addEv').addEventListener('click',()=>{const id=S.seq++;M().events.push({id,t:now(),team:'A',player:null,type:SPORTS[M().sport].types[0][0],points:2,note:''});lastNew.add(id);save();renderAll()});
+function editEvent(ev,isNew){
+  const T=TM(),d={...ev},on=x=>`aria-pressed="${!!x}"`,m=M();
+  const draw=()=>openSheet(`<div class="head"><h3>${isNew?'Nouvelle action':fmt(ev.t||0)}</h3><button class="ib" data-x aria-label="Fermer">${ic('x')}</button></div>
+    ${ev.note?`<p class="hint" style="margin:0 0 10px">« ${esc(ev.note)} »</p>`:''}
+    <div class="two">${['A','B'].map(k=>`<div style="--c:${esc(T[k].color)}"><button class="opt tm" data-team="${k}" ${on(d.team===k&&!d.player)}>${esc(T[k].name)}</button>${T[k].players.map(p=>`<button class="opt" data-team="${k}" data-p="${esc(p)}" ${on(d.team===k&&d.player===p)}>${esc(p)}</button>`).join('')}</div>`).join('')}</div>
+    <div class="chips">${SPORTS[m.sport].types.map(([k,l])=>`<button class="opt" data-type="${k}" ${on(d.type===k)}>${esc(l)}</button>`).join('')}</div>
+    ${d.type==='panier'?`<div class="chips" style="margin-top:12px">${[1,2,3].map(n=>`<button class="opt" data-pts="${n}" ${on((+d.points||2)===n)}>${n} pt${n>1?'s':''}</button>`).join('')}</div>`:''}
+    <div class="foot">${isNew?'':'<button class="danger" data-del>Supprimer</button>'}<button class="pri" data-ok>OK</button></div>`,b=>{
+    const x=b.dataset;
+    if(x.team){d.team=x.team;d.player=x.p||null}
+    else if(x.type)d.type=x.type;
+    else if(x.pts)d.points=+x.pts;
+    else{
+      $('sheet').close();if(m!==M())return;
+      if('del' in x)m.events=m.events.filter(y=>y.id!==ev.id);
+      else{
+        if(d.type==='panier')d.points=+d.points||2;
+        if(isNew){m.events.push(d);lastNew.add(d.id)}else Object.assign(ev,d);
+        if(d.player&&d.heard&&!isNew&&d.player!==was&&learnSound(d.team,d.player,d.heard))toast(`Retenu : « ${d.heard} » = ${d.player}`);
+      }
+      save();renderAll();return;
+    }
+    const y=$('sheet').scrollTop;draw();$('sheet').scrollTop=y;
+  });
+  const was=ev.player;draw();
+}
+$('evlist').addEventListener('click',e=>{const r=e.target.closest('.ev');const ev=r&&M().events.find(x=>x.id==r.dataset.id);if(ev)editEvent(ev)});
+$('addEv').addEventListener('click',()=>editEvent({id:S.seq++,t:now(),team:'A',player:null,type:SPORTS[M().sport].types[0][0],note:''},true));
 
 /* ---------- clock ---------- */
-function renderClock(){const c=M().clock;$('clockBtn').textContent=c.run?'Pause chrono':(c.acc?'Reprendre le chrono':'Démarrer le chrono')}
+function renderClock(){const c=M().clock;$('clockIc').setAttribute('href',c.run?'#i-pause':'#i-play');$('clockBtn').setAttribute('aria-label',c.run?'Mettre le chrono en pause':'Démarrer le chrono');$('clock').textContent=fmt(now())}
 function startClock(){const c=M().clock;if(!c.run){c.run=true;c.since=Date.now();save();renderClock()}}
 $('clockBtn').addEventListener('click',()=>{const c=M().clock;if(c.run){c.acc+=Date.now()-c.since;c.run=false}else{c.run=true;c.since=Date.now()}save();renderClock()});
-$('reset').addEventListener('click',e=>armed(e.currentTarget,'Nouveau match','Effacer les actions ?',()=>{const m=M();S.match=newMatch(m.sport,m.a,m.b);save();renderAll();renderClock();renderTrans(true);toast('Nouveau match, mêmes équipes. Changez-les en haut si besoin.')}));
+$('reset').addEventListener('click',()=>{const m=M(),go=()=>resetMatch({a:m.a,b:m.b});if(m.events.length)ask('Nouveau match ?','Les actions du match en cours seront effacées.','Nouveau match',go);else go()});
 
-/* ---------- transcript ---------- */
+/* ---------- transcript (caché par défaut) ---------- */
 let partial='';
-function renderTrans(force){
+function renderTrans(){
   const tr=$('trans'),log=M().log;
-  if(!log.length&&!partial){if(force)tr.innerHTML='<p class="part">Le commentaire apparaîtra ici.</p>';return}
-  tr.innerHTML=log.slice(-40).map(x=>`<p class="${x.done?'':'wait'}">${esc(x.text)}</p>`).join('')+(partial?`<p class="part">${esc(partial)}</p>`:'');
+  tr.innerHTML=log.slice(-40).map(x=>`<p class="${x.done?'':'wait'}">${esc(x.text)}</p>`).join('')+(partial?`<p class="part">${esc(partial)}</p>`:'')||'<p class="part">Vos paroles s\'affichent ici</p>';
   tr.scrollTop=tr.scrollHeight;
 }
+function showText(on){$('textBox').hidden=!on;$('textBtn').setAttribute('aria-expanded',on);if(on)renderTrans();try{localStorage.setItem('commentateur-texte',on?'1':'')}catch(e){}}
+$('textBtn').addEventListener('click',()=>showText($('textBox').hidden));
+try{if(localStorage.getItem('commentateur-texte'))showText(true)}catch(e){}
 
 /* ---------- serveur (Albert) ---------- */
 const getCode=()=>{try{return localStorage.getItem('commentateur-code')||''}catch(e){return ''}};
@@ -437,15 +533,16 @@ async function api(path,body,type,extra){
   if(!r.ok){const err=new Error(d.message||d.error||('Erreur '+r.status));err.code=d.error||('http_'+r.status);throw err}
   return d;
 }
-const errMsg=err=>err.code==='bad_code'?'Code d\'accès incorrect : réglez-le dans l\'onglet Classes, en bas.':err.code==='missing_key'?'La clé Albert n\'est pas réglée sur le serveur (voir le pas à pas).':err.code==='rate_limited'?'Albert reçoit trop de demandes, on réessaie…':'Albert ne répond pas pour le moment.';
-$('codeForm').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('commentateur-code',$('code').value.trim())}catch(x){}$('code').value='';toast('Code enregistré sur cet appareil')});
-$('test').addEventListener('click',async()=>{$('testStatus').textContent='Test en cours…';try{const d=await api('/api/interpret',{prompt:'Réponds seulement : OK'});$('testStatus').textContent='Connexion réussie (modèle '+(d.model||'Albert')+').'}catch(err){$('testStatus').textContent=errMsg(err)}});
+const errMsg=err=>err.code==='bad_code'?'Code d\'accès incorrect : touchez les réglages, en haut à droite.':err.code==='missing_key'?'La clé Albert n\'est pas réglée sur le serveur (voir le guide).':err.code==='rate_limited'?'Albert reçoit trop de demandes, on réessaie…':'Albert ne répond pas pour le moment.';
+$('openSet').addEventListener('click',()=>{$('testStatus').textContent='';$('setDlg').showModal()});
+$('codeForm').addEventListener('submit',e=>{e.preventDefault();try{localStorage.setItem('commentateur-code',$('code').value.trim())}catch(x){}$('code').value='';$('testStatus').textContent='Code enregistré.'});
+$('test').addEventListener('click',async()=>{$('testStatus').textContent='Test en cours…';try{await api('/api/interpret',{prompt:'Réponds seulement : OK'});$('testStatus').textContent='Connexion réussie.'}catch(err){$('testStatus').textContent=errMsg(err)}});
 
 /* ---------- interprétation ---------- */
 let queue=[],busy=false,flushT=0;
 function addPhrase(text){
   text=text.trim();if(!text)return;
-  if(!M().a||!M().b||M().a===M().b){$('micStatus').textContent='Choisissez d\'abord les deux équipes du match, en haut.';}
+  if(!M().a||!M().b||M().a===M().b){toast('Choisissez d\'abord deux équipes');location.hash='equipes';return}
   startClock();
   const item={text,t:now(),done:false};M().log.push(item);if(M().log.length>300)M().log=M().log.slice(-300);
   queue.push(item);save();renderTrans();
@@ -543,17 +640,17 @@ function clean(raw,t){
 async function flush(){
   if(busy||!queue.length)return;
   busy=true;const items=queue.splice(0);const m=M();
-  $('micStatus').textContent='Albert analyse le commentaire…';
+  $('micStatus').textContent='Analyse…';
   try{
     const p=buildPrompt(items);
     const r=parseJSON((await api('/api/interpret',{prompt:p})).text);
     if(m===M()){const {evs,seen}=clean(r,items[0].t);
     m.events.push(...evs);evs.forEach(e=>lastNew.add(e.id));
-    $('micStatus').textContent=evs.length?`${evs.length} action${evs.length>1?'s':''} ajoutée${evs.length>1?'s':''}.`:seen?`Albert a vu ${seen} action${seen>1?'s':''} mais sans pouvoir dire quelle équipe : citez le prénom ou la couleur de l'équipe.`:'Aucune action de jeu repérée dans cette phrase.';}
+    $('micStatus').textContent=evs.length?`+ ${evs.length} action${evs.length>1?'s':''}`:seen?'Quelle équipe ? Dites un prénom ou une couleur.':'Rien à noter';}
   }catch(err){
-    if(err&&err.code==='rate_limited'){queue.unshift(...items);$('micStatus').textContent='Trop de demandes, nouvel essai dans quelques secondes…';busy=false;setTimeout(flush,6000);return}
+    if(err&&err.code==='rate_limited'){queue.unshift(...items);$('micStatus').textContent='Un instant…';busy=false;setTimeout(flush,6000);return}
     console.warn('interprétation',err);
-    $('micStatus').textContent=(err instanceof SyntaxError?'Réponse d\'Albert illisible pour cette phrase.':errMsg(err)+(err&&err.message&&err.code==='albert_error'?' ('+err.message+')':''))+' Vous pouvez ajouter l\'action à la main.';
+    $('micStatus').textContent=(err instanceof SyntaxError?'Phrase non comprise.':errMsg(err)+(err&&err.message&&err.code==='albert_error'?' ('+err.message+')':''));
   }
   items.forEach(x=>x.done=true);busy=false;save();renderAll();renderTrans();
   if(queue.length)flush();
@@ -563,7 +660,7 @@ $('typed').addEventListener('submit',e=>{e.preventDefault();const v=$('typedIn')
 /* ---------- micro : enregistrement par phrases, transcription par Albert ---------- */
 let rec=null,order=Promise.resolve(),pendingT=0;
 const HALLU=/sous-titr|amara|merci d'avoir regard|abonnez-vous|n'oubliez pas de/i;
-function setMic(on){const m=$('mic');m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);$('micLab').textContent=on?'J\'écoute… toucher pour arrêter':'Commencer à commenter'}
+function setMic(on){const m=$('mic');m.classList.toggle('on',on);m.setAttribute('aria-pressed',on);m.style.setProperty('--lv',0);document.body.classList.toggle('recording',on);$('micIc').setAttribute('href',on?'#i-stop':'#i-mic');$('micLab').textContent=on?'Stop':'Commenter'}
 function setPending(d){pendingT+=d;partial=pendingT>0?'(transcription en cours…)':'';renderTrans()}
 // Vocabulaire donné à la transcription : sport, équipes et prénoms écrits correctement.
 function transHint(){const T=TM(),sp=SPORTS[M().sport];return `Commentaire d'un match de ${sp.name} en cours d'EPS. ${T.A.name} : ${T.A.players.join(', ')}. ${T.B.name} : ${T.B.players.join(', ')}.`}
@@ -582,20 +679,21 @@ function newRecorder(){
 }
 function cut(keep,restart){const mr=rec.mr;mr.keep=keep;try{mr.stop()}catch(e){}if(restart)newRecorder()}
 async function startRec(){
-  if(!navigator.mediaDevices||!window.MediaRecorder){$('micStatus').textContent='Ce navigateur ne permet pas d\'enregistrer le micro. Écrivez les actions dans le champ ci-dessous.';return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){$('micStatus').textContent='Pas de micro ici : écrivez les actions.';showText(true);return}
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     const ctx=new (window.AudioContext||window.webkitAudioContext)();const an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(stream).connect(an);
     rec={stream,ctx,an,buf:new Float32Array(an.fftSize),noise:0.01,lastVoice:0};
-    newRecorder();setMic(true);keepAwake(true);$('micStatus').textContent='Micro ouvert. Commentez le match ; le texte arrive à chaque pause.';
+    newRecorder();setMic(true);keepAwake(true);$('micStatus').textContent='J\'écoute…';
     rec.iv=setInterval(()=>{
       an.getFloatTimeDomainData(rec.buf);let s=0;for(const v of rec.buf)s+=v*v;const rms=Math.sqrt(s/rec.buf.length);
+      $('mic').style.setProperty('--lv',Math.min(1,rms*8).toFixed(2));
       const thr=Math.max(0.02,rec.noise*3),t=Date.now(),dur=t-rec.segStart;
       if(rms>thr){rec.voiced=true;rec.lastVoice=t}else rec.noise=rec.noise*0.97+rms*0.03;
       if(rec.voiced&&((t-rec.lastVoice>800&&dur>1500)||dur>12000))cut(true,true);
       else if(!rec.voiced&&dur>4000)cut(false,true);
     },100);
-  }catch(err){setMic(false);rec=null;$('micStatus').textContent=err&&err.name==='NotAllowedError'?'Micro refusé : autorisez-le dans le navigateur, ou écrivez les actions.':'Le micro n\'a pas démarré, réessayez.'}
+  }catch(err){setMic(false);rec=null;$('micStatus').textContent=err&&err.name==='NotAllowedError'?'Micro refusé : autorisez-le dans le navigateur.':'Le micro n\'a pas démarré, réessayez.'}
 }
 /* ---------- écran allumé pendant le commentaire ---------- */
 // Sur téléphone, si l'écran se met en veille, le navigateur coupe le micro : on demande à l'écran de rester allumé.
@@ -614,10 +712,10 @@ document.addEventListener('visibilitychange',async()=>{
   await keepAwake(true);
   // Si le téléphone a coupé le micro pendant la veille, on le relance tout seul.
   const dead=rec.stream.getAudioTracks().every(t=>t.readyState==='ended');
-  if(dead){stopRec();await startRec();$('micStatus').textContent='L\'écran s\'était éteint : le micro a été relancé. Ce qui a été dit pendant la veille n\'a pas été entendu.'}
+  if(dead){stopRec();await startRec();$('micStatus').textContent='Écran éteint : micro relancé, une partie n\'a pas été entendue.'}
   else if(rec.ctx.state==='suspended')rec.ctx.resume().catch(()=>{});
 });
-function stopRec(){if(!rec)return;keepAwake(false);clearInterval(rec.iv);cut(rec.voiced,false);rec.stream.getTracks().forEach(t=>t.stop());rec.ctx.close().catch(()=>{});rec=null;setMic(false);$('micStatus').textContent='Micro coupé.'}
+function stopRec(){if(!rec)return;keepAwake(false);clearInterval(rec.iv);cut(rec.voiced,false);rec.stream.getTracks().forEach(t=>t.stop());rec.ctx.close().catch(()=>{});rec=null;setMic(false);$('micStatus').textContent=''}
 $('mic').addEventListener('click',()=>{rec?stopRec():startRec()});
 
 /* ---------- stats ---------- */
@@ -656,7 +754,7 @@ function renderStats(){
   const sp=SPORTS[M().sport],T=TM(),st=computeStats(),tt=M().sport==='tt';
   const shot=k=>{const m=st.team[k][M().sport==='basket'?'panier':'but']||0,r=st.team[k].tir_rate||0;return m+r?Math.round(m/(m+r)*100):null};
   const s=scoreOf(M().events);
-  $('statTitle').textContent=M().events.length?(s.A===s.B?`Égalité ${s.A} partout`:`${s.A>s.B?T.A.name:T.B.name} mène ${Math.max(s.A,s.B)} à ${Math.min(s.A,s.B)}`):'Statistiques du match';
+  $('statTitle').textContent=M().events.length?(s.A===s.B?`Égalité ${s.A} partout`:`${s.A>s.B?T.A.name:T.B.name} ${/^les /i.test(s.A>s.B?T.A.name:T.B.name)?'mènent':'mène'} ${Math.max(s.A,s.B)} à ${Math.min(s.A,s.B)}`):'Statistiques';
   const k=[[sp.score,s.A+' – '+s.B],['Actions notées',M().events.length]];
   if(!tt){k.push(['Pertes de balle',(st.team.A.perte_balle)+' – '+(st.team.B.perte_balle)]);if(st.poss)k.push(['Possession (estim.)',st.poss.A+' % – '+st.poss.B+' %'])}
   else k.push(['Fautes directes',st.team.A.faute_directe+' – '+st.team.B.faute_directe]);
@@ -670,7 +768,8 @@ function renderStats(){
     const R=rk[t];
     const rowsP=R.map(r=>`<tr><td>${esc(r.n)}</td><td>${r.score}</td><td class="pos">+${r.pos}</td><td class="neg">−${r.neg}</td><td class="${r.bil>0?'pos':r.bil<0?'neg':''}"><b>${r.bil>0?'+':''}${r.bil}</b></td><td><div class="vol"><i style="width:${r.vol}%;background:${esc(T[t].color)}"></i></div><b>${r.vol} %</b> <span class="hint">(${r.tch})</span></td></tr>`).join('');
     return `<div class="card" style="margin-top:20px;border-top:8px solid ${esc(T[t].color)}"><h3>${esc(T[t].name)}</h3><div class="scroll"><table><thead><tr><th>Joueur</th><th>${esc(sp.score)}</th><th>Actions +</th><th>Actions −</th><th>Bilan</th><th>Volume de jeu</th></tr></thead><tbody>${rowsP||'<tr><td colspan="6">Aucun joueur.</td></tr>'}</tbody></table></div></div>`;
-  }).join('')+`<p class="hint" style="margin-top:10px">${tt?'Actions + : points, coups gagnants, services gagnants. Actions − : fautes directes, fautes de service.':'Actions + : tirs (marqués ou ratés), passes décisives, récupérations, rebonds, arrêts. Actions − : pertes de balle (dont passes ratées), fautes, exclusions.'} Volume de jeu : part des ballons touchés par le joueur dans le total de son équipe (entre parenthèses, son nombre de ballons touchés).</p>`;
+  }).join('');
+  $('statNote').textContent=`${tt?'Actions + : points, coups gagnants, services gagnants. Actions − : fautes directes, fautes de service.':'Actions + : tirs (marqués ou ratés), passes décisives, récupérations, rebonds, arrêts. Actions − : pertes de balle (dont passes ratées), fautes, exclusions.'} Volume de jeu : part des ballons touchés par le joueur dans le total de son équipe (entre parenthèses, son nombre de ballons touchés).`;
   $('possNote').textContent=tt?'':'La possession est une estimation : après un panier, un but, une perte de balle ou une faute, le ballon passe à l\'autre équipe ; après une récupération ou un rebond, il reste à l\'équipe qui l\'a. Le temps entre deux actions est compté pour l\'équipe qui a le ballon.';
   drawChart();
 }
@@ -705,13 +804,13 @@ $('dl').addEventListener('click',()=>{
 
 $('print').addEventListener('click',()=>print());
 /* ---------- routing ---------- */
-const VIEWS=['classes','equipes','match','stats'];
+const VIEWS=['equipes','match','stats'];
 function route(){
-  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):(M().events.length?'match':'classes');
+  const h=location.hash.slice(1),v=VIEWS.includes(h)?h:h==='classes'?'equipes':(M().events.length?'match':'equipes');
   for(const k of VIEWS){$('v-'+k).hidden=k!==v;if(k===v)$('n-'+k).setAttribute('aria-current','page');else $('n-'+k).removeAttribute('aria-current')}
-  if(v==='classes')renderClasses();
-  if(v==='equipes')renderTeams();
-  if(v==='match')renderMatchSetup();
+  $('board').hidden=v==='equipes';
+  renderBoard();
+  if(v==='equipes')renderPrep();
   if(v==='stats')renderStats();
 }
 function renderAll(){renderBoard();renderEvents();if(!$('v-stats').hidden)renderStats()}

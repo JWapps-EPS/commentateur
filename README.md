@@ -40,8 +40,10 @@ Si l'accès vous est refusé, l'adresse de contact est albert.api@numerique.gouv
 
 ### 4. Premier lancement sur chaque appareil
 1. Ouvrez l'adresse dans Chrome, Edge ou Safari.
-2. Dans l'onglet **Classes**, tout en bas, tapez votre code d'accès, puis cliquez sur **Enregistrer** et **Tester la connexion**. Le message doit être « Connexion réussie ».
-3. Dans **Commentaire**, touchez le micro et acceptez l'autorisation du navigateur.
+2. Touchez les réglages, en haut à droite, tapez votre code d'accès, puis touchez **OK** et **Tester la connexion**. Le message doit être « Connexion réussie ».
+3. Dans **Match**, touchez le micro et acceptez l'autorisation du navigateur.
+
+Pendant le match, le texte de ce qui est dit est caché : le bouton **Texte** l'affiche ou le cache. Touchez une action pour la corriger ou la supprimer.
 
 Astuce : ajoutez la page à l'écran d'accueil de la tablette pour l'ouvrir comme une application.
 
@@ -64,6 +66,6 @@ Après avoir changé une variable, relancez un déploiement dans Vercel : **Depl
 ## En cas de souci
 - **« Code d'accès incorrect »** : le code tapé sur l'appareil n'est pas le même que `APP_CODE`.
 - **« La clé Albert n'est pas réglée »** : la variable `ALBERT_API_KEY` manque. Ajoutez-la, puis lancez un **Redeploy**.
-- **« Albert ne répond pas »** : Albert est peut-être saturé ou votre clé a expiré (une clé dure au plus 1 an). En attendant, ajoutez les actions avec **+ Ajouter**.
+- **« Albert ne répond pas »** : Albert est peut-être saturé ou votre clé a expiré (une clé dure au plus 1 an). En attendant, ajoutez les actions avec **+ Action**.
 - **L'écran s'éteint quand même** (vieux iPhone, mode économie d'énergie) : réglez la mise en veille automatique du téléphone sur « Jamais » pendant le cours, ou désactivez le mode économie d'énergie.
 - **Le texte arrive par phrases, pas mot à mot** : c'est normal. La voix est envoyée à chaque pause du commentateur.
