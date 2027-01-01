@@ -236,7 +236,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;c
 <section id="v-stats" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:12px">
     <h2 style="margin:0" id="statTitle">Statistiques</h2>
-    <div class="row"><button class="ib" id="copy" aria-label="Copier le bilan" title="Copier le bilan"><svg class="ic"><use href="#i-copy"/></svg></button><button class="ib" id="dl" aria-label="Télécharger pour tableur" title="Télécharger pour tableur"><svg class="ic"><use href="#i-dl"/></svg></button><button class="ib" id="print" aria-label="Imprimer" title="Imprimer"><svg class="ic"><use href="#i-print"/></svg></button></div>
+    <div class="row"><button class="ib" id="copy" aria-label="Copier le bilan" title="Copier le bilan"><svg class="ic"><use href="#i-copy"/></svg></button><button class="bi" id="dl" aria-label="Télécharger le fichier Excel" title="Télécharger le fichier Excel"><svg class="ic"><use href="#i-dl"/></svg>Excel</button><button class="ib" id="print" aria-label="Imprimer" title="Imprimer"><svg class="ic"><use href="#i-print"/></svg></button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="grid2">
@@ -751,18 +751,24 @@ function playerBilan(st){
   }
   return out;
 }
+// Comparaison des deux équipes, à l'écran et dans le fichier Excel
+function teamRows(st){
+  const sp=SPORTS[M().sport],tt=M().sport==='tt';
+  const shot=k=>{const m=st.team[k][M().sport==='basket'?'panier':'but']||0,r=st.team[k].tir_rate||0;return m+r?Math.round(m/(m+r)*100):null};
+  const rows=[[sp.score,st.team.A._score,st.team.B._score]];
+  if(!tt){const a=shot('A'),b=shot('B');if((a!=null||b!=null)&&sp.types.some(x=>x[0]==='tir_rate'))rows.push(['Réussite au tir (%)',a??0,b??0]);if(st.poss)rows.push(['Possession (%)',st.poss.A,st.poss.B]);rows.push(['Possessions (estim.)',st.pc.A,st.pc.B])}
+  for(const [kk,l] of sp.types)rows.push([l,st.team.A[kk],st.team.B[kk]]);
+  return rows;
+}
 function renderStats(){
   const sp=SPORTS[M().sport],T=TM(),st=computeStats(),tt=M().sport==='tt';
-  const shot=k=>{const m=st.team[k][M().sport==='basket'?'panier':'but']||0,r=st.team[k].tir_rate||0;return m+r?Math.round(m/(m+r)*100):null};
   const s=scoreOf(M().events);
   $('statTitle').textContent=M().events.length?(s.A===s.B?`Égalité ${s.A} partout`:`${s.A>s.B?T.A.name:T.B.name} ${/^les /i.test(s.A>s.B?T.A.name:T.B.name)?'mènent':'mène'} ${Math.max(s.A,s.B)} à ${Math.min(s.A,s.B)}`):'Statistiques';
   const k=[[sp.score,s.A+' – '+s.B],['Actions notées',M().events.length]];
   if(!tt){k.push(['Pertes de balle',(st.team.A.perte_balle)+' – '+(st.team.B.perte_balle)]);if(st.poss)k.push(['Possession (estim.)',st.poss.A+' % – '+st.poss.B+' %'])}
   else k.push(['Fautes directes',st.team.A.faute_directe+' – '+st.team.B.faute_directe]);
   $('kpis').innerHTML=k.map(([l,v])=>`<div class="kpi"><div class="hint">${esc(l)}</div><div class="big">${esc(v)}</div></div>`).join('');
-  const rows=[[sp.score,st.team.A._score,st.team.B._score]];
-  if(!tt){const a=shot('A'),b=shot('B');if((a!=null||b!=null)&&sp.types.some(x=>x[0]==='tir_rate'))rows.push(['Réussite au tir (%)',a??0,b??0]);if(st.poss)rows.push(['Possession (%)',st.poss.A,st.poss.B]);rows.push(['Possessions (estim.)',st.pc.A,st.pc.B])}
-  for(const [kk,l] of sp.types)rows.push([l,st.team.A[kk],st.team.B[kk]]);
+  const rows=teamRows(st);
   $('cmp').innerHTML=rows.map(([l,a,b])=>{const m=Math.max(a,b,1);return `<div class="l"><i style="width:${a/m*100}%;background:${esc(T.A.color)}"></i><b>${a}</b></div><div class="lab">${esc(l)}</div><div class="r"><i style="width:${b/m*100}%;background:${esc(T.B.color)}"></i><b>${b}</b></div>`}).join('');
   const rk=playerBilan(st);
   $('players').innerHTML=['A','B'].map(t=>{
@@ -797,10 +803,87 @@ function summary(){
   return o;
 }
 $('copy').addEventListener('click',()=>{navigator.clipboard.writeText(summary()).then(()=>toast('Bilan copié : collez-le où vous voulez'),()=>toast('Copie impossible dans ce navigateur'))});
+/* ---------- fichier Excel ---------- */
+// Fabriqué sur l'appareil, sans bibliothèque ni serveur : un .xlsx est un zip de fichiers XML.
+const XH='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',XN='http://schemas.openxmlformats.org/spreadsheetml/2006/main',XR='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const xe=v=>esc(String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]|[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g,''));
+const colL=i=>String.fromCharCode(65+i);
+function zip(files){
+  const en=new TextEncoder(),parts=[],dir=[];let off=0,size=0;
+  const crc=b=>{let c=-1;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xedb88320:0)}return ~c>>>0};
+  const rec=(sig,f)=>{const a=new DataView(new ArrayBuffer(4+f.reduce((n,x)=>n+x[0],0)));a.setUint32(0,sig,true);let o=4;for(const [n,v] of f){n===2?a.setUint16(o,v,true):a.setUint32(o,v,true);o+=n}return new Uint8Array(a.buffer)};
+  for(const [name,txt] of files){
+    const n=en.encode(name),b=en.encode(txt),h=[[2,20],[2,0x800],[2,0],[2,0],[2,0x21],[4,crc(b)],[4,b.length],[4,b.length],[2,n.length],[2,0]];
+    parts.push(rec(0x04034b50,h),n,b);
+    const c=rec(0x02014b50,[[2,20],...h,[2,0],[2,0],[2,0],[4,0],[4,off]]);dir.push(c,n);
+    off+=30+n.length+b.length;size+=c.length+n.length;
+  }
+  return new Blob([...parts,...dir,rec(0x06054b50,[[2,0],[2,0],[2,files.length],[2,files.length],[4,size],[4,off],[2,0]])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+// sheets : [{name,cols:[largeurs],rows:[{h,c:[[valeur,style],…]}],merges,freeze:[colonnes,lignes],wide,head}]
+function xlsx(sheets){
+  const uniq=first=>{const l=[...first];return {l,i:x=>{const k=l.indexOf(x);return k<0?l.push(x)-1:k}}};
+  const fonts=uniq(['<font><sz val="12"/><color rgb="FF121314"/><name val="Calibri"/></font>']),fills=uniq(['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>']);
+  const xfs=uniq(['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>']),strs=uniq([]);
+  const fmts={pct:9,sign:164};
+  const style=o=>{if(!o)return 0;
+    const f=fonts.i(`<font>${o.b?'<b/>':''}<sz val="${o.sz||12}"/><color rgb="FF${(o.fg||'#121314').slice(1)}"/><name val="Calibri"/></font>`);
+    const g=o.bg?fills.i(`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.bg.slice(1)}"/><bgColor indexed="64"/></patternFill></fill>`):0;
+    return xfs.i(`<xf numFmtId="${fmts[o.f]||0}" fontId="${f}" fillId="${g}" borderId="${o.box?1:0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="${o.al||'left'}" vertical="${o.top?'top':'center'}"${o.wrap?' wrapText="1"':''}/></xf>`)};
+  const xml=sheets.map((sh,n)=>{
+    const [fc,fr]=sh.freeze||[0,0];
+    const pane=fc||fr?`<pane${fc?` xSplit="${fc}"`:''}${fr?` ySplit="${fr}"`:''} topLeftCell="${colL(fc)}${fr+1}" activePane="${fc&&fr?'bottomRight':fc?'topRight':'bottomLeft'}" state="frozen"/>`:'';
+    const rows=sh.rows.map((r,y)=>`<row r="${y+1}"${r.h?` ht="${r.h}" customHeight="1"`:''}>`+(r.c||[]).map(([v,o],x)=>{const at=`r="${colL(x)}${y+1}" s="${style(o)}"`;
+      return v==null||v===''?`<c ${at}/>`:typeof v==='number'?`<c ${at}><v>${v}</v></c>`:`<c ${at} t="s"><v>${strs.i(String(v))}</v></c>`}).join('')+'</row>').join('');
+    return `${XH}<worksheet xmlns="${XN}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0"${n?'':' tabSelected="1"'} workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="20" customHeight="1"/><cols>${sh.cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${rows}</sheetData>${sh.merges&&sh.merges.length?`<mergeCells count="${sh.merges.length}">${sh.merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="${sh.wide?'landscape':'portrait'}" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+  });
+  const list=(t,u)=>`<${t} count="${u.l.length}">${u.l.join('')}</${t}>`,side=['left','right','top','bottom'].map(x=>`<${x} style="thin"><color rgb="FFD0D2D6"/></${x}>`).join('');
+  return zip([
+    ['[Content_Types].xml',`${XH}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>${xml.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`],
+    ['_rels/.rels',`${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${XR}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${XH}<workbook xmlns="${XN}" xmlns:r="${XR}"><sheets>${sheets.map((x,i)=>`<sheet name="${xe(x.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${sheets.some(x=>x.head)?`<definedNames>${sheets.map((x,i)=>x.head?`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${xe(x.name)}'!$${x.head}:$${x.head}</definedName>`:'').join('')}</definedNames>`:''}</workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${xml.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${XR}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${xml.length+1}" Type="${XR}/styles" Target="styles.xml"/><Relationship Id="rId${xml.length+2}" Type="${XR}/sharedStrings" Target="sharedStrings.xml"/></Relationships>`],
+    ['xl/styles.xml',`${XH}<styleSheet xmlns="${XN}"><numFmts count="1"><numFmt numFmtId="164" formatCode="+0;-0;0"/></numFmts>${list('fonts',fonts)}${list('fills',fills)}<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border>${side}<diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>${list('cellXfs',xfs)}<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/sharedStrings.xml',`${XH}<sst xmlns="${XN}" uniqueCount="${strs.l.length}">${strs.l.map(x=>`<si><t xml:space="preserve">${xe(x)}</t></si>`).join('')}</sst>`],
+    ...xml.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])
+  ]);
+}
+function matchXlsx(){
+  const T=TM(),sp=SPORTS[M().sport],st=computeStats(),s=scoreOf(M().events),rk=playerBilan(st);
+  const hex=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#5d6168',dark=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return r*.299+g*.587+b*.114<150};
+  const tc=k=>{const bg=hex(T[k].color);return {bg,fg:dark(bg)?'#ffffff':'#121314',b:1,box:1}};
+  const title={b:1,sz:18},sub={fg:'#5d6168'},lab={box:1},num={box:1,al:'center'},hd={b:1,box:1,bg:'#e9eaec',al:'center',wrap:1};
+  const owner=S.teams.find(t=>t.id===M().a),cl=owner&&S.classes.find(x=>x.id===owner.classId);
+  const head=`${sp.name} : ${T.A.name} ${s.A} – ${s.B} ${T.B.name}`;
+  const info=[cl&&cl.name,'Exporté le '+new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),now()?'Temps de jeu '+fmt(now()):''].filter(Boolean).join(' · ');
+
+  const bilan={name:'Bilan',cols:[32,22,22],merges:['A1:C1','A2:C2'],rows:[
+    {h:head.length>46?50:30,c:[[head,{...title,wrap:1}]]},{h:20,c:[[info,sub]]},{h:12},
+    {h:32,c:[['Équipes',{...hd,al:'left'}],[T.A.name,{...tc('A'),al:'center',wrap:1}],[T.B.name,{...tc('B'),al:'center',wrap:1}]]},
+    ...teamRows(st).map(([l,a,b],i)=>({h:22,c:[[l,{...lab,b:!i}],[a,{...num,b:!i}],[b,{...num,b:!i}]]})),{h:12}]};
+  for(const n of [$('statNote').textContent.replace(/ \(entre parenthèses[^)]*\)/,''),$('possNote').textContent].filter(Boolean)){
+    bilan.rows.push({h:Math.ceil(n.length/72+.5)*16,c:[[n,{fg:'#5d6168',sz:11,wrap:1,top:1}]]});bilan.merges.push(`A${bilan.rows.length}:C${bilan.rows.length}`)}
+
+  const heads=[sp.score,'Actions +','Actions −','Bilan','Volume de jeu','Ballons touchés',...sp.types.map(x=>x[1])];
+  const joueurs={name:'Joueurs',wide:1,freeze:[1,0],cols:[20,...heads.map((h,i)=>i<6?11:Math.max(13,...h.split(/\s+/).map(w=>w.length+3)))],rows:[]};
+  for(const k of ['A','B']){
+    if(k==='B')joueurs.rows.push({h:16});
+    joueurs.rows.push({h:28,c:[[T[k].name,{...tc(k),sz:14}],...heads.map(()=>['',tc(k)])]},{h:50,c:[['Joueur',{...hd,al:'left'}],...heads.map(h=>[h,hd])]});
+    for(const r of rk[k])joueurs.rows.push({h:22,c:[[r.n,{...lab,b:1}],[r.score,{...num,b:1}],[r.pos,num],[r.neg,num],[r.bil,{...num,b:1,f:'sign',fg:r.bil>0?'#1e7b34':r.bil<0?'#c22020':'#121314'}],[r.vol/100,{...num,f:'pct'}],[r.tch,num],...sp.types.map(([t])=>[st.pl[k][r.n][t],num])]});
+    if(!rk[k].length)joueurs.rows.push({h:22,c:[['Aucun joueur',lab]]});
+  }
+
+  const sc={A:0,B:0},evs=M().events.slice().sort((a,b)=>a.t-b.t);
+  const fil={name:'Déroulé',wide:1,freeze:[0,1],head:1,cols:[10,22,18,30,12,50],rows:[{h:26,c:['Temps','Équipe','Joueur','Action','Score','Commentaire'].map(h=>[h,hd])},
+    ...evs.map(e=>{const d=scoreOf([e]);sc.A+=d.A;sc.B+=d.B;const p=+e.points||2,t=T[e.team];
+      return {h:(e.note||'').length>48?36:22,c:[[fmt(e.t),num],[t?t.name:'',t?tc(e.team):lab],[e.player,lab],[typeLab(e.type)+(e.type==='panier'?` (${p} pt${p>1?'s':''})`:''),lab],[`${sc.A} – ${sc.B}`,{...num,b:!!(d.A||d.B)}],[e.note,{...lab,wrap:1}]]}}),
+    ...(evs.length?[]:[{h:22,c:[['Aucune action notée.']]}])]};
+  return xlsx([bilan,joueurs,fil]);
+}
 $('dl').addEventListener('click',()=>{
-  const T=TM(),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const lines=[['Temps','Équipe','Joueur','Action','Points','Commentaire'].map(q).join(';'),...M().events.map(e=>[fmt(e.t),T[e.team]?.name,e.player,typeLab(e.type),e.type==='panier'?e.points:'',e.note].map(q).join(';'))];
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='match-'+new Date().toLocaleDateString('fr-FR').replace(/\//g,'-')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  const T=TM(),d=new Date(),day=[d.getDate(),d.getMonth()+1].map(x=>String(x).padStart(2,'0')).join('-')+'-'+d.getFullYear();
+  const a=document.createElement('a');a.href=URL.createObjectURL(matchXlsx());a.download=`Match ${T.A.name} - ${T.B.name} ${day}.xlsx`.replace(/[\\/:*?"<>|\x00-\x1f]/g,' ');
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},10000);
 });
 
 $('print').addEventListener('click',()=>print());
