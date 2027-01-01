@@ -7,7 +7,7 @@ Application d'EPS : les élèves commentent un match de basket, de handball, de 
 ## Ce qui part où
 
 - **La page** est servie par Vercel, depuis Paris (`cdg1`).
-- **Les courts extraits de voix** (quelques secondes, découpés à chaque pause) et **le texte du commentaire avec les prénoms des deux équipes** passent par une petite fonction Vercel, qui les envoie à Albert. Rien n'est enregistré au passage.
+- **Les courts extraits de voix** (quelques secondes, découpés à chaque pause) et **le texte du commentaire avec les prénoms des équipes observées** passent par une petite fonction Vercel, qui les envoie à Albert. Rien n'est enregistré au passage.
 - **La clé Albert** reste dans les réglages de Vercel. Elle n'est jamais visible dans la page.
 - **Les classes, les équipes et les matchs** sont gardés dans le navigateur de l'appareil.
 
@@ -44,6 +44,8 @@ Si l'accès vous est refusé, l'adresse de contact est albert.api@numerique.gouv
 3. Dans **Match**, touchez le micro et acceptez l'autorisation du navigateur.
 
 Pendant le match, le texte de ce qui est dit est caché : le bouton **Texte** l'affiche ou le cache. Touchez une action pour la corriger ou la supprimer.
+
+**Une seule équipe** : dans **Équipes**, sous « Qui observer ? », touchez **Une seule équipe** puis choisissez-la. Seules ses actions sont notées ; l'adversaire, son score et la possession ne sont pas comptés.
 
 Astuce : ajoutez la page à l'écran d'accueil de la tablette pour l'ouvrir comme une application.
 
